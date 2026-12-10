@@ -1,0 +1,593 @@
+{
+    "info": {
+        "_postman_id": "7c44d3bf-f613-46f0-bbf1-6b79e94237dc",
+        "name": "HelpDesk ESPE API",
+        "description": "Colección de prueba de la API REST del Sistema Web de Mesa de Ayuda ESPE. Inicia sesión primero para guardar la cookie PHP y el token CSRF.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost/helpdesk-espe/api",
+            "type": "string"
+        },
+        {
+            "key": "csrf_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "login_email",
+            "value": "admin@espe.edu.ec",
+            "type": "string"
+        },
+        {
+            "key": "login_password",
+            "value": "Admin-ESPE-2026!",
+            "type": "string"
+        },
+        {
+            "key": "codigo_activo",
+            "value": "ACT-POSTM-001",
+            "type": "string"
+        },
+        {
+            "key": "activo_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "codigo_ticket",
+            "value": "TCK-2026-0001",
+            "type": "string"
+        },
+        {
+            "key": "ticket_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "usuario_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "nuevo_email",
+            "value": "nuevo.usuario@espe.edu.ec",
+            "type": "string"
+        },
+        {
+            "key": "tipo_activo",
+            "value": "LAPTOP",
+            "type": "string"
+        },
+        {
+            "key": "tecnico_id",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "description": "Sesión, inicio y cierre de sesión.",
+            "item": [
+                {
+                    "name": "Validar sesión",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/auth.php",
+                        "description": "Devuelve el usuario de la sesión y el token CSRF actual."
+                    }
+                },
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Login responde con HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "let respuesta = {};",
+                                    "try {",
+                                    "    respuesta = pm.response.json();",
+                                    "} catch (error) {",
+                                    "    pm.test('La respuesta es JSON', function () { throw error; });",
+                                    "}",
+                                    "const token = respuesta && respuesta.data ? respuesta.data.csrf_token : null;",
+                                    "if (typeof token === 'string' && token.length > 0) {",
+                                    "    pm.collectionVariables.set('csrf_token', token);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('csrf_token', token);",
+                                    "    }",
+                                    "    pm.test('Se guardó el token CSRF', function () {",
+                                    "        pm.expect(token).to.be.a('string').and.not.empty;",
+                                    "    });",
+                                    "} else {",
+                                    "    pm.test('La respuesta contiene data.csrf_token', function () {",
+                                    "        pm.expect(token, 'data.csrf_token').to.be.a('string').and.not.empty;",
+                                    "    });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{login_email}}\",\n    \"password\": \"{{login_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/auth.php",
+                        "description": "Almacena automáticamente csrf_token en el entorno seleccionado y en las variables de colección. Postman conserva la cookie de sesión recibida."
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/auth.php",
+                        "description": "Cierra la sesión activa y borra la cookie en el servidor."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Usuarios",
+            "description": "Operaciones de administración; requieren iniciar sesión como Admin.",
+            "item": [
+                {
+                    "name": "Listar usuarios",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/usuarios.php?page=1&limit=50"
+                    }
+                },
+                {
+                    "name": "Crear usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const respuesta = pm.response.json();",
+                                    "if (respuesta.data && respuesta.data._id) {",
+                                    "    pm.collectionVariables.set('usuario_id', respuesta.data._id);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('usuario_id', respuesta.data._id);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Usuario Postman\",\n    \"email\": \"{{nuevo_email}}\",\n    \"password\": \"Usuario-Demo-2026!\",\n    \"rol\": \"Usuario\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/usuarios.php"
+                    }
+                },
+                {
+                    "name": "Actualizar usuario",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Usuario Postman Actualizado\",\n    \"email\": \"{{nuevo_email}}\",\n    \"rol\": \"Usuario\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/usuarios.php?id={{usuario_id}}"
+                    }
+                },
+                {
+                    "name": "Eliminar usuario",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/usuarios.php?id={{usuario_id}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tipos de Activos",
+            "item": [
+                {
+                    "name": "Listar tipos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/tipos_activos.php"
+                    }
+                },
+                {
+                    "name": "Crear tipo",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"LECTOR DE CÓDIGO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/tipos_activos.php"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Activos",
+            "item": [
+                {
+                    "name": "Listar activos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/activos.php?page=1&limit=50"
+                    }
+                },
+                {
+                    "name": "Consultar activo por código",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/activos.php?codigo={{codigo_activo}}"
+                    }
+                },
+                {
+                    "name": "Obtener siguiente código",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/activos.php?siguiente_codigo=POSTM"
+                    }
+                },
+                {
+                    "name": "Crear activo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const respuesta = pm.response.json();",
+                                    "if (respuesta.data && respuesta.data._id) {",
+                                    "    pm.collectionVariables.set('activo_id', respuesta.data._id);",
+                                    "    pm.collectionVariables.set('codigo_activo', respuesta.data.codigo_activo);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('activo_id', respuesta.data._id);",
+                                    "        pm.environment.set('codigo_activo', respuesta.data.codigo_activo);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo_activo\": \"{{codigo_activo}}\",\n    \"nombre\": \"Equipo de prueba Postman\",\n    \"tipo\": \"{{tipo_activo}}\",\n    \"marca\": \"Lenovo\",\n    \"modelo\": \"ThinkCentre M70s\",\n    \"serie\": \"POSTMAN-ESPE-0001\",\n    \"ubicacion\": \"Laboratorio de pruebas\",\n    \"estado\": \"Operativo\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/activos.php",
+                        "description": "Al ejecutar con éxito, copia data._id de la respuesta a la variable activo_id. Usa un código y serie nuevos si se repite el request."
+                    }
+                },
+                {
+                    "name": "Actualizar activo",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo_activo\": \"{{codigo_activo}}\",\n    \"nombre\": \"Equipo de prueba Postman actualizado\",\n    \"tipo\": \"{{tipo_activo}}\",\n    \"marca\": \"Lenovo\",\n    \"modelo\": \"ThinkCentre M70s\",\n    \"serie\": \"POSTMAN-ESPE-0001\",\n    \"ubicacion\": \"Laboratorio de pruebas\",\n    \"estado\": \"Operativo\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/activos.php?id={{activo_id}}"
+                    }
+                },
+                {
+                    "name": "Eliminar activo",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/activos.php?id={{activo_id}}",
+                        "description": "El servidor rechazará la eliminación si existen tickets relacionados con el activo."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tickets",
+            "item": [
+                {
+                    "name": "Listar tickets",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/tickets.php?page=1&limit=50"
+                    }
+                },
+                {
+                    "name": "Consultar ticket por ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}"
+                    }
+                },
+                {
+                    "name": "Consultar ticket por código",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/tickets.php?codigo_ticket={{codigo_ticket}}"
+                    }
+                },
+                {
+                    "name": "Crear ticket",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const respuesta = pm.response.json();",
+                                    "if (respuesta.data && respuesta.data._id) {",
+                                    "    pm.collectionVariables.set('ticket_id', respuesta.data._id);",
+                                    "    pm.collectionVariables.set('codigo_ticket', respuesta.data.codigo_ticket);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('ticket_id', respuesta.data._id);",
+                                    "        pm.environment.set('codigo_ticket', respuesta.data.codigo_ticket);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo_activo\": \"{{codigo_activo}}\",\n    \"titulo\": \"Prueba de creación desde Postman\",\n    \"descripcion\": \"Se registra esta incidencia para validar la API REST y el cálculo automático del SLA.\",\n    \"prioridad\": \"Media\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/tickets.php",
+                        "description": "Guarda automáticamente data._id y codigo_ticket en las variables de colección y en el entorno seleccionado. tecnico_asignado_id se omite en este ejemplo para que funcione sin configuración adicional."
+                    }
+                },
+                {
+                    "name": "Agregar comentario",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"mensaje\": \"Se adjunta información adicional para el seguimiento del caso.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}"
+                    }
+                },
+                {
+                    "name": "Cambiar estado del ticket",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"En Proceso\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}",
+                        "description": "Este ejemplo realiza Abierto a En Proceso. Cambia el estado según la transición vigente del ticket."
+                    }
+                },
+                {
+                    "name": "Eliminar ticket",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf_token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}",
+                        "description": "Solo Admin puede borrar tickets Abiertos sin comentarios."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Dashboard",
+            "item": [
+                {
+                    "name": "Obtener indicadores y gráficos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/dashboard.php",
+                        "description": "Devuelve conteos por estado, técnico y cumplimiento mensual de SLA."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reportes PDF",
+            "item": [
+                {
+                    "name": "Obtener acta por ID de ticket",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/reporte_pdf.php?id={{ticket_id}}",
+                        "description": "Disponible para tickets Resueltos o Cerrados. La API entrega contenido_base64 dentro de JSON."
+                    }
+                },
+                {
+                    "name": "Obtener acta por código de ticket",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base_url}}/reporte_pdf.php?codigo_ticket={{codigo_ticket}}"
+                    }
+                }
+            ]
+        }
+    ]
+}
