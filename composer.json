@@ -1,0 +1,21 @@
+{
+    "name": "espe/helpdesk-ti",
+    "description": "Mesa de ayuda institucional con gestión de activos, tickets, SLA y códigos QR.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.1",
+        "ext-dom": "*",
+        "ext-gd": "*",
+        "ext-mbstring": "*",
+        "ext-mongodb": "^1.21",
+        "dompdf/dompdf": "^3.1",
+        "endroid/qr-code": "^5.1",
+        "mongodb/mongodb": "^1.21",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
