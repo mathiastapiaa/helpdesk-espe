@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#006837">
+    <title>Activos TI | HelpDesk ESPE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <aside class="sidebar" aria-label="Navegación principal">
+        <a class="sidebar-brand" href="dashboard.html">
+            <span class="brand-mark"><i class="bi bi-headset" aria-hidden="true"></i></span>
+            <span class="brand-copy"><strong>HelpDesk ESPE</strong><small>Soporte Técnico TI</small></span>
+        </a>
+        <p class="sidebar-section-label">Gestión</p>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" data-roles="Admin,Tecnico"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Dashboard</a>
+            <a href="tickets.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Tickets</a>
+            <a href="activos.html" aria-current="page"><i class="bi bi-pc-display" aria-hidden="true"></i>Activos TI</a>
+            <a href="escaner.html"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>Escáner QR</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user-name" data-user-name>Usuario</div>
+            <div class="sidebar-user-role" data-user-role>Rol</div>
+            <button class="sidebar-logout" type="button" data-action="logout"><i class="bi bi-box-arrow-left me-2" aria-hidden="true"></i>Cerrar sesión</button>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-header">
+            <div class="header-context">Inventario tecnológico institucional</div>
+            <div class="header-user"><span class="header-avatar"><i class="bi bi-person" aria-hidden="true"></i></span><span data-user-name>Usuario</span></div>
+        </header>
+
+        <div id="app-alerts" class="alert-region mb-3" aria-live="polite"></div>
+
+        <section class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <h1>Activos TI</h1>
+                <p>Administra equipos, su ubicación y las etiquetas QR asociadas.</p>
+            </div>
+            <button class="btn btn-espe" id="new-asset-button" type="button" data-bs-toggle="modal" data-bs-target="#asset-modal" data-roles="Admin,Tecnico">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo activo
+            </button>
+        </section>
+
+        <section class="table-card">
+            <div class="table-card-header flex-wrap">
+                <h2>Inventario registrado</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    <input id="asset-search" class="form-control" type="search" maxlength="120" placeholder="Buscar código, nombre o serie" aria-label="Buscar activos">
+                    <select id="asset-filter-type" class="form-select" aria-label="Filtrar por tipo">
+                        <option value="">Todos los tipos</option>
+                    </select>
+                    <select id="asset-filter-status" class="form-select" aria-label="Filtrar por estado">
+                        <option value="">Todos los estados</option>
+                        <option value="Operativo">Operativo</option>
+                        <option value="En Mantenimiento">En mantenimiento</option>
+                        <option value="De Baja">De baja</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Activo</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Serie</th>
+                            <th scope="col">Ubicación</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assets-table-body">
+                        <tr><td class="table-empty" colspan="7">Cargando activos…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Formulario compartido para registrar y actualizar un activo. -->
+    <div class="modal fade" id="asset-modal" tabindex="-1" aria-labelledby="asset-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4">
+                <form id="asset-form" novalidate>
+                    <div class="modal-header border-bottom-0 px-4 pt-4">
+                        <div>
+                            <h2 class="modal-title fs-5" id="asset-modal-title">Registrar activo</h2>
+                            <p class="text-muted-custom small mb-0">Completa la ficha para guardar el equipo y generar su QR.</p>
+                        </div>
+                        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body px-4">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label" for="asset-name">Nombre del activo</label>
+                                <input class="form-control" id="asset-name" name="nombre" minlength="2" maxlength="120" required>
+                                <div class="invalid-feedback">Ingresa un nombre de al menos 2 caracteres.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="asset-status">Estado</label>
+                                <select class="form-select" id="asset-status" name="estado" required>
+                                    <option value="Operativo">Operativo</option>
+                                    <option value="En Mantenimiento">En mantenimiento</option>
+                                    <option value="De Baja">De baja</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label class="form-label" for="asset-type">Tipo de dispositivo</label>
+                                <div class="input-group">
+                                    <select class="form-select" id="asset-type" name="tipo" required>
+                                        <option value="">Selecciona un tipo</option>
+                                    </select>
+                                    <button class="btn btn-outline-espe" id="toggle-new-type" type="button" data-roles="Admin,Tecnico">+ Nuevo tipo</button>
+                                </div>
+                                <div id="new-type-panel" class="inline-type-panel" hidden>
+                                    <label class="form-label" for="new-type-name">Nombre del nuevo tipo</label>
+                                    <div class="input-group">
+                                        <input class="form-control" id="new-type-name" minlength="2" maxlength="50" placeholder="Ej. ACCESS POINT">
+                                        <button class="btn btn-espe" id="save-new-type" type="button">Guardar tipo</button>
+                                    </div>
+                                    <div class="helper-text">Se guardará en mayúsculas y quedará seleccionado.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="asset-area">Área para correlativo</label>
+                                <div class="input-group">
+                                    <input class="form-control text-uppercase" id="asset-area" minlength="3" maxlength="10" pattern="[A-Za-z0-9]{3,10}" placeholder="LAB01">
+                                    <button class="btn btn-outline-espe" id="generate-asset-code" type="button" title="Generar siguiente código">
+                                        <i class="bi bi-magic" aria-hidden="true"></i><span class="visually-hidden">Generar código</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="asset-code">Código de activo</label>
+                                <input class="form-control text-uppercase" id="asset-code" name="codigo_activo" pattern="ACT-[A-Z0-9]{3,10}-[0-9]{3,4}" minlength="11" maxlength="20" placeholder="ACT-LAB01-001" required>
+                                <div class="invalid-feedback">Usa el formato ACT-AREA-001 en mayúsculas.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="asset-serial">Número de serie</label>
+                                <input class="form-control" id="asset-serial" name="serie" minlength="1" maxlength="100" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="asset-brand">Marca</label>
+                                <input class="form-control" id="asset-brand" name="marca" minlength="1" maxlength="80" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="asset-model">Modelo</label>
+                                <input class="form-control" id="asset-model" name="modelo" minlength="1" maxlength="100" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="asset-location">Ubicación</label>
+                                <input class="form-control" id="asset-location" name="ubicacion" minlength="2" maxlength="160" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 px-4 pb-4">
+                        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-espe" id="save-asset-button" type="submit">Guardar activo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- La vista previa muestra la etiqueta original que también se puede descargar o imprimir. -->
+    <div class="modal fade" id="qr-modal" tabindex="-1" aria-labelledby="qr-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-bottom-0">
+                    <h2 class="modal-title fs-6" id="qr-modal-title">Código QR del activo</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="qr-print-area">
+                        <img id="qr-preview-image" class="qr-image-preview" alt="Código QR">
+                        <strong id="qr-preview-code"></strong>
+                        <div id="qr-preview-name" class="text-muted-custom small mt-1"></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 justify-content-center">
+                    <a id="download-qr-link" class="btn btn-outline-espe" href="#" download>
+                        <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar
+                    </a>
+                    <button id="print-qr-button" class="btn btn-espe" type="button">
+                        <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/activos.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#006837">
+    <title>Panel gerencial | HelpDesk ESPE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <aside class="sidebar" aria-label="Navegación principal">
+        <a class="sidebar-brand" href="dashboard.html">
+            <span class="brand-mark"><i class="bi bi-headset" aria-hidden="true"></i></span>
+            <span class="brand-copy"><strong>HelpDesk ESPE</strong><small>Soporte Técnico TI</small></span>
+        </a>
+        <p class="sidebar-section-label">Gestión</p>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" aria-current="page" data-roles="Admin,Tecnico"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Dashboard</a>
+            <a href="tickets.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Tickets</a>
+            <a href="activos.html"><i class="bi bi-pc-display" aria-hidden="true"></i>Activos TI</a>
+            <a href="escaner.html"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>Escáner QR</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user-name" data-user-name>Usuario</div>
+            <div class="sidebar-user-role" data-user-role>Rol</div>
+            <button class="sidebar-logout" type="button" data-action="logout">
+                <i class="bi bi-box-arrow-left me-2" aria-hidden="true"></i>Cerrar sesión
+            </button>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-header">
+            <div class="header-context">Sistema Web de Mesa de Ayuda</div>
+            <div class="header-user">
+                <span class="header-avatar"><i class="bi bi-person" aria-hidden="true"></i></span>
+                <span data-user-name>Usuario</span>
+            </div>
+        </header>
+
+        <div id="app-alerts" class="alert-region mb-3" aria-live="polite"></div>
+
+        <section class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <h1>Panel gerencial</h1>
+                <p>Indicadores de tickets, carga de atención y cumplimiento de SLA.</p>
+            </div>
+            <button id="refresh-dashboard" class="btn btn-outline-espe" type="button">
+                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar
+            </button>
+        </section>
+
+        <section class="row g-3 mb-4" aria-label="Indicadores principales">
+            <div class="col-6 col-xl-3">
+                <article class="kpi-card">
+                    <span class="kpi-label">Tickets registrados</span>
+                    <strong id="kpi-total" class="kpi-value">—</strong>
+                    <i class="kpi-icon bi bi-ticket-perforated" aria-hidden="true"></i>
+                </article>
+            </div>
+            <div class="col-6 col-xl-3">
+                <article class="kpi-card kpi-warning">
+                    <span class="kpi-label">Abiertos</span>
+                    <strong id="kpi-open" class="kpi-value">—</strong>
+                    <i class="kpi-icon bi bi-inbox" aria-hidden="true"></i>
+                </article>
+            </div>
+            <div class="col-6 col-xl-3">
+                <article class="kpi-card">
+                    <span class="kpi-label">En proceso</span>
+                    <strong id="kpi-progress" class="kpi-value">—</strong>
+                    <i class="kpi-icon bi bi-tools" aria-hidden="true"></i>
+                </article>
+            </div>
+            <div class="col-6 col-xl-3">
+                <article class="kpi-card kpi-danger">
+                    <span class="kpi-label">Cerrados</span>
+                    <strong id="kpi-closed" class="kpi-value">—</strong>
+                    <i class="kpi-icon bi bi-check2-circle" aria-hidden="true"></i>
+                </article>
+            </div>
+        </section>
+
+        <section class="row g-3">
+            <div class="col-12 col-xl-5">
+                <article class="chart-card">
+                    <h2>Tickets por estado</h2>
+                    <p>Distribución del trabajo en la mesa de ayuda.</p>
+                    <div class="chart-wrap"><canvas id="chart-status" aria-label="Gráfico de dona de tickets por estado"></canvas></div>
+                </article>
+            </div>
+            <div class="col-12 col-xl-7">
+                <article class="chart-card">
+                    <h2>Tickets atendidos por técnico</h2>
+                    <p>Casos asignados que pasaron a atención o resolución.</p>
+                    <div class="chart-wrap"><canvas id="chart-technicians" aria-label="Gráfico de barras por técnico"></canvas></div>
+                </article>
+            </div>
+            <div class="col-12">
+                <article class="chart-card">
+                    <h2>Cumplimiento de SLA por mes</h2>
+                    <p>El gráfico incluye tickets resueltos o cerrados durante los últimos seis meses.</p>
+                    <div class="chart-wrap"><canvas id="chart-sla" aria-label="Gráfico mensual de cumplimiento de SLA"></canvas></div>
+                </article>
+            </div>
+        </section>
+
+        <p id="dashboard-updated" class="text-end text-muted-custom small mt-3 mb-0"></p>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

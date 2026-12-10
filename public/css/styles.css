@@ -1,0 +1,878 @@
+/* Variables globales con la paleta institucional de ESPE. */
+:root {
+    --espe-green: #006837;
+    --espe-green-hover: #008b45;
+    --espe-green-dark: #004d29;
+    --espe-mint: #e8f5e9;
+    --espe-gold: #d4af37;
+    --surface: #ffffff;
+    --page-bg: #f4f6f9;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #15803d;
+    --warning: #ca8a04;
+    --danger: #be123c;
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --sidebar-width: 252px;
+}
+
+/* Ajustes base para mantener una jerarquía tipográfica consistente. */
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: "Inter", "Plus Jakarta Sans", sans-serif;
+    font-size: 0.95rem;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+a {
+    color: var(--espe-green);
+}
+
+a:hover {
+    color: var(--espe-green-hover);
+}
+
+.text-muted-custom {
+    color: var(--muted) !important;
+}
+
+/* Botones de marca que acompañan las variantes estándar de Bootstrap. */
+.btn-espe {
+    border-color: var(--espe-green);
+    background: var(--espe-green);
+    color: #ffffff;
+}
+
+.btn-espe:hover,
+.btn-espe:focus-visible {
+    border-color: var(--espe-green-hover);
+    background: var(--espe-green-hover);
+    color: #ffffff;
+}
+
+.btn-outline-espe {
+    border-color: var(--espe-green);
+    color: var(--espe-green);
+}
+
+.btn-outline-espe:hover,
+.btn-outline-espe:focus-visible {
+    border-color: var(--espe-green);
+    background: var(--espe-green);
+    color: #ffffff;
+}
+
+.btn-gold-mark {
+    border-color: var(--espe-gold);
+    color: #7a5b00;
+}
+
+/* Tarjetas blancas con bordes suaves para paneles y formularios. */
+.surface-card,
+.table-card,
+.form-card,
+.chart-card {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+}
+
+.surface-card {
+    padding: 1.25rem;
+}
+
+.page-heading {
+    margin-bottom: 1.25rem;
+}
+
+.page-heading h1 {
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Barra lateral institucional fija en escritorio y desplazable en móvil. */
+.sidebar {
+    position: fixed;
+    z-index: 1020;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: var(--sidebar-width);
+    flex-direction: column;
+    padding: 1.25rem 1rem;
+    background: var(--espe-green-dark);
+    color: #ffffff;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.75rem;
+    padding: 0.35rem 0.45rem;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.brand-mark {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgba(212, 175, 55, 0.75);
+    border-radius: 0.75rem;
+    color: var(--espe-gold);
+    font-size: 1.25rem;
+}
+
+.brand-copy strong,
+.brand-copy small {
+    display: block;
+}
+
+.brand-copy strong {
+    font-size: 0.93rem;
+    letter-spacing: 0.015em;
+}
+
+.brand-copy small {
+    margin-top: 0.12rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.7rem;
+}
+
+.sidebar-section-label {
+    margin: 0.8rem 0.55rem 0.45rem;
+    color: rgba(255, 255, 255, 0.53);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sidebar-nav a {
+    display: flex;
+    min-height: 2.65rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.7rem;
+    padding: 0.65rem 0.75rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sidebar-nav a i {
+    width: 1.15rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 1rem;
+    text-align: center;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+}
+
+.sidebar-nav a[aria-current="page"] i {
+    color: #b7f0c4;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 1rem 0.4rem 0.1rem;
+}
+
+.sidebar-user-name {
+    margin-bottom: 0.15rem;
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.sidebar-user-role {
+    margin-bottom: 0.85rem;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.74rem;
+}
+
+.sidebar-logout {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 0.65rem;
+    background: transparent;
+    color: #ffffff;
+    font-size: 0.82rem;
+    padding: 0.55rem 0.65rem;
+    text-align: left;
+}
+
+.sidebar-logout:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* El área de trabajo conserva margen para la barra lateral. */
+.app-main {
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+    padding: 1.5rem clamp(1rem, 3vw, 2.25rem) 2.5rem;
+}
+
+.app-header {
+    display: flex;
+    min-height: 3.35rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.header-context {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text);
+    font-size: 0.83rem;
+    font-weight: 600;
+}
+
+.header-avatar {
+    display: grid;
+    width: 2.2rem;
+    height: 2.2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--espe-mint);
+    color: var(--espe-green);
+}
+
+/* Indicadores del dashboard con una línea superior de color. */
+.kpi-card {
+    position: relative;
+    min-height: 126px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--espe-green);
+    border-radius: 0.95rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    padding: 1.05rem 1.15rem;
+}
+
+.kpi-card.kpi-warning {
+    border-top-color: var(--warning);
+}
+
+.kpi-card.kpi-danger {
+    border-top-color: var(--danger);
+}
+
+.kpi-label {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.kpi-value {
+    margin: 0.45rem 0 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+}
+
+.kpi-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1.1rem;
+    color: var(--espe-green);
+    font-size: 1.2rem;
+    opacity: 0.72;
+}
+
+.chart-card {
+    height: 100%;
+    padding: 1.2rem;
+}
+
+.chart-card h2 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 650;
+}
+
+.chart-card p {
+    margin: 0.25rem 0 1rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.chart-wrap {
+    position: relative;
+    min-height: 260px;
+}
+
+/* Tablas adaptables con encabezados sobrios y estados en forma de badge. */
+.table-card {
+    overflow: hidden;
+}
+
+.table-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.15rem;
+}
+
+.table-card-header h2 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 650;
+}
+
+.table-responsive {
+    min-height: 150px;
+}
+
+.table {
+    margin: 0;
+    color: var(--text);
+    vertical-align: middle;
+}
+
+.table thead th {
+    border-bottom-color: var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    padding: 0.8rem 0.85rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    border-bottom-color: #edf1f5;
+    padding: 0.78rem 0.85rem;
+    font-size: 0.83rem;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table-empty {
+    color: var(--muted);
+    padding: 2rem !important;
+    text-align: center;
+}
+
+.badge-soft {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.32rem 0.62rem;
+    font-size: 0.7rem;
+    font-weight: 650;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.badge-status-open {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.badge-status-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-status-resolved,
+.badge-status-operative,
+.badge-sla-green {
+    background: var(--espe-mint);
+    color: #166534;
+}
+
+.badge-status-closed,
+.badge-status-maintenance,
+.badge-sla-yellow {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+.badge-status-retired,
+.badge-sla-red {
+    background: #ffe4e6;
+    color: #9f1239;
+}
+
+.badge-priority-critical {
+    background: #ffe4e6;
+    color: #9f1239;
+}
+
+.badge-priority-high {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.badge-priority-medium {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+.badge-priority-low {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.action-group {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+}
+
+.action-group .btn {
+    display: inline-grid;
+    min-width: 2.1rem;
+    min-height: 2.1rem;
+    place-items: center;
+    padding: 0.2rem 0.45rem;
+}
+
+/* Estados de formulario, alertas y áreas con información complementaria. */
+.form-label {
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 2.65rem;
+    border-color: #cbd5e1;
+    border-radius: 0.65rem;
+    color: var(--text);
+    font-size: 0.88rem;
+}
+
+textarea.form-control {
+    min-height: 7rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--espe-green-hover);
+    box-shadow: 0 0 0 0.2rem rgba(0, 139, 69, 0.13);
+}
+
+.helper-text {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.alert-region:empty {
+    display: none;
+}
+
+.alert-region .alert {
+    border-radius: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.asset-summary {
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    background: #f8fafc;
+    padding: 0.8rem 0.9rem;
+}
+
+.asset-summary strong,
+.asset-summary span {
+    display: block;
+}
+
+.asset-summary span {
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.inline-type-panel {
+    display: none;
+    border: 1px solid #b7dfc3;
+    border-radius: 0.75rem;
+    background: #f5fbf6;
+    margin-top: 0.65rem;
+    padding: 0.8rem;
+}
+
+.inline-type-panel.is-visible {
+    display: block;
+}
+
+.qr-image-preview {
+    display: block;
+    width: min(100%, 260px);
+    margin: 0 auto 0.7rem;
+    image-rendering: pixelated;
+}
+
+.camera-frame {
+    overflow: hidden;
+    min-height: 240px;
+    border: 1px dashed #94a3b8;
+    border-radius: 0.9rem;
+    background: #f8fafc;
+}
+
+.camera-hint {
+    border-radius: 0.7rem;
+    background: #f1f5f9;
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 0.65rem 0.75rem;
+}
+
+.comment-entry {
+    border-left: 3px solid #b7dfc3;
+    margin-bottom: 0.85rem;
+    padding: 0.1rem 0 0.15rem 0.8rem;
+}
+
+.comment-entry:last-child {
+    margin-bottom: 0;
+}
+
+.comment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.comment-message {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Página de acceso con panel institucional y tarjeta de autenticación. */
+.login-page {
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(360px, 1.1fr);
+    background: #ffffff;
+}
+
+.login-brand-panel {
+    position: relative;
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: linear-gradient(145deg, #004d29, #006837 58%, #008b45);
+    color: #ffffff;
+    padding: clamp(2rem, 6vw, 5rem);
+}
+
+.login-brand-panel::after {
+    position: absolute;
+    right: -6rem;
+    bottom: -8rem;
+    width: 24rem;
+    height: 24rem;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 50%;
+    content: "";
+}
+
+.login-brand-panel::before {
+    position: absolute;
+    right: -1rem;
+    bottom: -3rem;
+    width: 15rem;
+    height: 15rem;
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    border-radius: 50%;
+    content: "";
+}
+
+.login-brand-content,
+.login-brand-footer {
+    position: relative;
+    z-index: 1;
+}
+
+.login-brand-content h1 {
+    max-width: 12ch;
+    margin: 2.25rem 0 1rem;
+    font-size: clamp(2rem, 4.3vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+}
+
+.login-brand-content p {
+    max-width: 38ch;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.7;
+}
+
+.login-brand-footer {
+    color: rgba(255, 255, 255, 0.63);
+    font-size: 0.75rem;
+}
+
+.login-form-panel {
+    display: grid;
+    place-items: center;
+    padding: 2rem clamp(1.25rem, 6vw, 5rem);
+}
+
+.login-card {
+    width: min(100%, 440px);
+}
+
+.login-card h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+.login-card > p {
+    margin-bottom: 1.8rem;
+    color: var(--muted);
+}
+
+.login-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 0.9rem;
+    background: var(--espe-mint);
+    color: var(--espe-green);
+    font-size: 1.35rem;
+}
+
+/* Página móvil de consulta por código QR. */
+.scanner-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top right, rgba(0, 104, 55, 0.08), transparent 24rem),
+        var(--page-bg);
+    padding: 1rem;
+}
+
+.scanner-shell {
+    width: min(100%, 820px);
+    margin: 0 auto;
+}
+
+.scanner-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.2rem;
+}
+
+.scanner-card {
+    border: 1px solid var(--border);
+    border-radius: 1.1rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.scanner-asset-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.scanner-history-list {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.scanner-history-item {
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    padding: 0.7rem 0.8rem;
+}
+
+.scanner-history-item strong,
+.scanner-history-item span {
+    display: block;
+}
+
+.scanner-history-item span {
+    margin-top: 0.18rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+/* Impresión de una etiqueta QR desde la vista de activos. */
+@media print {
+    body.print-qr-mode * {
+        visibility: hidden !important;
+    }
+
+    body.print-qr-mode #qr-print-area,
+    body.print-qr-mode #qr-print-area * {
+        visibility: visible !important;
+    }
+
+    body.print-qr-mode #qr-print-area {
+        position: absolute;
+        inset: 0;
+        display: grid !important;
+        width: 100%;
+        min-height: 100vh;
+        place-content: center;
+        text-align: center;
+    }
+
+    body.print-qr-mode #qr-print-area img {
+        width: 280px;
+        margin: 1rem auto;
+    }
+}
+
+/* Ajustes de navegación, tablas y páginas de acceso en pantallas pequeñas. */
+@media (max-width: 767.98px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 0.75rem 0.85rem;
+    }
+
+    .sidebar-brand {
+        margin: 0 0 0.55rem;
+    }
+
+    .sidebar-section-label,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+    }
+
+    .sidebar-nav a {
+        min-height: 2.35rem;
+        flex: 0 0 auto;
+        padding: 0.5rem 0.65rem;
+        font-size: 0.78rem;
+    }
+
+    .app-main {
+        margin-left: 0;
+        padding: 1rem 0.85rem 2rem;
+    }
+
+    .app-header {
+        margin-bottom: 1.1rem;
+    }
+
+    .chart-wrap {
+        min-height: 230px;
+    }
+
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .login-brand-panel {
+        min-height: 245px;
+        padding: 1.5rem;
+    }
+
+    .login-brand-content h1 {
+        margin: 1.25rem 0 0.6rem;
+        font-size: 2rem;
+    }
+
+    .login-brand-content p {
+        margin-bottom: 0.3rem;
+        font-size: 0.84rem;
+    }
+
+    .login-brand-footer {
+        display: none;
+    }
+
+    .login-form-panel {
+        padding: 2rem 1.25rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding-right: 0.65rem;
+        padding-left: 0.65rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

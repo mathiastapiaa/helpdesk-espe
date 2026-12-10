@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#006837">
+    <title>Consulta de equipo | HelpDesk ESPE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="scanner-page">
+    <main class="scanner-shell">
+        <header class="scanner-topbar">
+            <a class="sidebar-brand p-0" href="tickets.html">
+                <span class="brand-mark"><i class="bi bi-headset" aria-hidden="true"></i></span>
+                <span class="brand-copy"><strong>HelpDesk ESPE</strong><small>Soporte Técnico TI</small></span>
+            </a>
+            <button class="btn btn-light btn-sm" type="button" data-action="logout">
+                <i class="bi bi-box-arrow-left me-1" aria-hidden="true"></i>Salir
+            </button>
+        </header>
+
+        <div id="app-alerts" class="alert-region mb-3" aria-live="polite"></div>
+
+        <section class="scanner-card">
+            <h1 class="h4 fw-bold mb-1">Consulta del equipo</h1>
+            <p class="text-muted-custom mb-3">Escanea la etiqueta o ingresa su código para ver el historial y reportar una incidencia.</p>
+            <form id="scanner-lookup-form" class="row g-2">
+                <div class="col-sm">
+                    <label class="visually-hidden" for="scanner-code-input">Código de activo</label>
+                            <input class="form-control" id="scanner-code-input" maxlength="300" placeholder="ACT-LAB01-001" autocomplete="off" required>
+                </div>
+                <div class="col-sm-auto d-grid">
+                    <button class="btn btn-outline-espe" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Consultar</button>
+                </div>
+                <div class="col-sm-auto d-grid">
+                    <button class="btn btn-espe" id="scanner-camera-button" type="button"><i class="bi bi-camera me-1" aria-hidden="true"></i>Abrir cámara</button>
+                </div>
+            </form>
+            <div class="camera-hint mt-3">La cámara del navegador requiere HTTPS en dispositivos externos. También puedes abrir este enlace con la cámara nativa del teléfono.</div>
+        </section>
+
+        <section id="scanner-asset-card" class="scanner-card" hidden>
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <span id="scanner-asset-status" class="badge-soft mb-2"></span>
+                    <h2 id="scanner-asset-name" class="scanner-asset-title"></h2>
+                    <p id="scanner-asset-code" class="text-muted-custom mb-0"></p>
+                </div>
+                <i class="bi bi-pc-display fs-2 text-success" aria-hidden="true"></i>
+            </div>
+            <div class="row g-3 mt-2">
+                <div class="col-6"><span class="text-muted-custom small d-block">Tipo</span><strong id="scanner-asset-type"></strong></div>
+                <div class="col-6"><span class="text-muted-custom small d-block">Marca / modelo</span><strong id="scanner-asset-model"></strong></div>
+                <div class="col-6"><span class="text-muted-custom small d-block">Número de serie</span><strong id="scanner-asset-serial"></strong></div>
+                <div class="col-6"><span class="text-muted-custom small d-block">Ubicación</span><strong id="scanner-asset-location"></strong></div>
+            </div>
+        </section>
+
+        <section id="scanner-history-card" class="scanner-card" hidden>
+            <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                <div>
+                    <h2 class="h6 fw-bold mb-1">Historial de incidencias</h2>
+                    <p id="scanner-history-count" class="text-muted-custom small mb-0"></p>
+                </div>
+                <i class="bi bi-clock-history text-muted-custom" aria-hidden="true"></i>
+            </div>
+            <div id="scanner-history-list" class="scanner-history-list"></div>
+        </section>
+
+        <section id="scanner-ticket-card" class="scanner-card" hidden>
+            <h2 class="h6 fw-bold mb-1">Reportar una incidencia</h2>
+            <p class="text-muted-custom small mb-3">El equipo consultado quedará asociado al nuevo ticket.</p>
+            <form id="scanner-ticket-form" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="scanner-ticket-title">Título</label>
+                    <input class="form-control" id="scanner-ticket-title" minlength="4" maxlength="140" required>
+                    <div class="invalid-feedback">Escribe un título de al menos 4 caracteres.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="scanner-ticket-priority">Prioridad</label>
+                    <select class="form-select" id="scanner-ticket-priority" required>
+                        <option value="">Selecciona prioridad</option>
+                        <option value="Critica">Crítica · 2 horas</option>
+                        <option value="Alta">Alta · 4 horas</option>
+                        <option value="Media">Media · 12 horas</option>
+                        <option value="Baja">Baja · 24 horas</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="scanner-ticket-description">Descripción</label>
+                    <textarea class="form-control" id="scanner-ticket-description" minlength="10" maxlength="5000" required></textarea>
+                    <div class="invalid-feedback">Describe el problema con al menos 10 caracteres.</div>
+                </div>
+                <button id="scanner-ticket-submit" class="btn btn-espe w-100" type="submit">
+                    <i class="bi bi-send me-1" aria-hidden="true"></i>Enviar incidencia
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <div class="modal fade" id="scanner-camera-modal" tabindex="-1" aria-labelledby="scanner-camera-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-bottom-0">
+                    <h2 class="modal-title fs-6" id="scanner-camera-title">Escanear código QR</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body pt-0">
+                    <div id="scanner-camera-reader" class="camera-frame"></div>
+                    <p class="camera-hint mt-3 mb-0">Centra el QR dentro del recuadro. El equipo se consultará automáticamente.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.9/html5-qrcode.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/escaner.js"></script>
+</body>
+</html>
