@@ -1,593 +1,2030 @@
 {
-    "info": {
-        "_postman_id": "7c44d3bf-f613-46f0-bbf1-6b79e94237dc",
-        "name": "HelpDesk ESPE API",
-        "description": "Colección de prueba de la API REST del Sistema Web de Mesa de Ayuda ESPE. Inicia sesión primero para guardar la cookie PHP y el token CSRF.",
-        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  "info": {
+    "_postman_id": "7c44d3bf-f613-46f0-bbf1-6b79e94237dc",
+    "name": "HelpDesk ESPE API",
+    "description": "Colección sincronizada con los endpoints PHP actuales. Selecciona base_url, ejecuta primero las verificaciones 401 sin cookie y luego Login para conservar cookie PHP y csrf_token. Los IDs se capturan automáticamente al crear recursos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Inicia sesión primero para que Postman conserve la cookie PHP y capture csrf_token. Las pruebas 401 deben ejecutarse antes del Login o tras limpiar el cookie jar.",
+      "item": [
+        {
+          "name": "401 - Validar sesión sin iniciar sesión",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth.php",
+            "description": "Prueba esperada: 401 cuando no existe sesión. Ejecuta antes de Login o limpia la cookie HELP DESK ESPE en el cookie jar de Postman."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - Notificaciones sin sesión",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/notificaciones.php",
+            "description": "Prueba esperada: 401. La ruta de polling exige sesión y los roles Admin o Tecnico."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Login con correo inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth.php",
+            "description": "Prueba esperada: 400 por formato inválido de correo. Login no requiere token CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"correo-invalido\",\r\n  \"password\": \"Clave-de-prueba-2026!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth.php",
+            "description": "Inicia sesión. Postman conserva la cookie PHP en el cookie jar; el test guarda data.csrf_token para las operaciones de escritura.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{login_email}}\",\r\n  \"password\": \"{{login_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const payload = pm.response.json();",
+                  "const token = payload && payload.data ? payload.data.csrf_token : null;",
+                  "pm.test(\"La respuesta contiene data.csrf_token\", function () { pm.expect(token).to.be.a(\"string\").and.not.empty; });",
+                  "if (typeof token === \"string\" && token.length > 0) { pm.collectionVariables.set(\"csrf_token\", token); }",
+                  "if (payload && payload.data && payload.data.usuario && payload.data.usuario.rol) { pm.collectionVariables.set(\"usuario_rol\", payload.data.usuario.rol); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar sesión",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth.php",
+            "description": "Devuelve el usuario autenticado y el csrf_token de la sesión actual."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
-    "variable": [
+    {
+      "name": "Usuarios",
+      "description": "Todos los métodos requieren el rol Admin. No se admite PATCH; las actualizaciones usan PUT.",
+      "item": [
         {
-            "key": "base_url",
-            "value": "http://localhost/helpdesk-espe/api",
-            "type": "string"
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php?page=1&limit=100&q={{busqueda_usuario}}",
+            "description": "Solo Admin. La API admite page, limit y q."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const payload = pm.response.json();",
+                  "const tecnico = (payload.data || []).find((usuario) => usuario.rol === \"Tecnico\");",
+                  "if (tecnico) { pm.collectionVariables.set(\"tecnico_id\", tecnico._id); }",
+                  "pm.test(\"Se encontró un técnico para la prueba de asignación\", function () { pm.expect(tecnico).to.exist; });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "key": "csrf_token",
-            "value": "",
-            "type": "string"
+          "name": "404 - Usuario con ID válido inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php?id={{id_inexistente}}",
+            "description": "Prueba esperada: 404 con ObjectId válido que no corresponde a un usuario."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "key": "login_email",
-            "value": "admin@espe.edu.ec",
-            "type": "string"
+          "name": "400 - Crear usuario sin nombre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php",
+            "description": "Prueba esperada: 400 por nombre vacío. Solo Admin; requiere CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nombre\": \" \",\r\n  \"email\": \"usuario.invalido@example.com\",\r\n  \"password\": \"Usuario-Postman-2026!\",\r\n  \"rol\": \"Usuario\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "key": "login_password",
-            "value": "Admin-ESPE-2026!",
-            "type": "string"
+          "name": "Crear usuario de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php",
+            "description": "Crea un usuario final temporal y guarda data._id en usuario_id. La contraseña debe tener al menos 12 caracteres.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nombre\": \"Usuario de prueba Postman\",\r\n  \"email\": \"{{nuevo_email}}\",\r\n  \"password\": \"{{nuevo_usuario_password}}\",\r\n  \"rol\": \"Usuario\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"nuevo_email\", \"postman+\" + Date.now() + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data._id) { pm.collectionVariables.set(\"usuario_id\", payload.data._id); }"
+                ]
+              }
+            }
+          ]
         },
         {
-            "key": "codigo_activo",
-            "value": "ACT-POSTM-001",
-            "type": "string"
+          "name": "Consultar usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php?id={{usuario_id}}",
+            "description": "Solo Admin. Requiere ejecutar Crear usuario para llenar usuario_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "key": "activo_id",
-            "value": "",
-            "type": "string"
+          "name": "Actualizar usuario de prueba",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php?id={{usuario_id}}",
+            "description": "Actualiza nombre, email y rol. password es opcional; si se omite, conserva la contraseña actual.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nombre\": \"Usuario Postman actualizado\",\r\n  \"email\": \"{{nuevo_email}}\",\r\n  \"rol\": \"Usuario\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "key": "codigo_ticket",
-            "value": "TCK-2026-0001",
-            "type": "string"
-        },
-        {
-            "key": "ticket_id",
-            "value": "",
-            "type": "string"
-        },
-        {
-            "key": "usuario_id",
-            "value": "",
-            "type": "string"
-        },
-        {
-            "key": "nuevo_email",
-            "value": "nuevo.usuario@espe.edu.ec",
-            "type": "string"
-        },
-        {
-            "key": "tipo_activo",
-            "value": "LAPTOP",
-            "type": "string"
-        },
-        {
-            "key": "tecnico_id",
-            "value": "",
-            "type": "string"
+          "name": "Eliminar usuario de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/usuarios.php?id={{usuario_id}}",
+            "description": "Elimina el usuario Usuario creado en esta colección. El servidor impide borrar la cuenta de la sesión o el último Admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         }
-    ],
-    "item": [
+      ]
+    },
+    {
+      "name": "Tipos de Activos",
+      "description": "El catálogo solo soporta GET y POST. No existe PUT, PATCH ni DELETE para este endpoint.",
+      "item": [
         {
-            "name": "Auth",
-            "description": "Sesión, inicio y cierre de sesión.",
-            "item": [
-                {
-                    "name": "Validar sesión",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/auth.php",
-                        "description": "Devuelve el usuario de la sesión y el token CSRF actual."
-                    }
-                },
-                {
-                    "name": "Login",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "type": "text/javascript",
-                                "exec": [
-                                    "pm.test('Login responde con HTTP 200', function () {",
-                                    "    pm.response.to.have.status(200);",
-                                    "});",
-                                    "let respuesta = {};",
-                                    "try {",
-                                    "    respuesta = pm.response.json();",
-                                    "} catch (error) {",
-                                    "    pm.test('La respuesta es JSON', function () { throw error; });",
-                                    "}",
-                                    "const token = respuesta && respuesta.data ? respuesta.data.csrf_token : null;",
-                                    "if (typeof token === 'string' && token.length > 0) {",
-                                    "    pm.collectionVariables.set('csrf_token', token);",
-                                    "    if (pm.environment && pm.environment.name) {",
-                                    "        pm.environment.set('csrf_token', token);",
-                                    "    }",
-                                    "    pm.test('Se guardó el token CSRF', function () {",
-                                    "        pm.expect(token).to.be.a('string').and.not.empty;",
-                                    "    });",
-                                    "} else {",
-                                    "    pm.test('La respuesta contiene data.csrf_token', function () {",
-                                    "        pm.expect(token, 'data.csrf_token').to.be.a('string').and.not.empty;",
-                                    "    });",
-                                    "}"
-                                ]
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"email\": \"{{login_email}}\",\n    \"password\": \"{{login_password}}\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/auth.php",
-                        "description": "Almacena automáticamente csrf_token en el entorno seleccionado y en las variables de colección. Postman conserva la cookie de sesión recibida."
-                    }
-                },
-                {
-                    "name": "Logout",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": "{{base_url}}/auth.php",
-                        "description": "Cierra la sesión activa y borra la cookie en el servidor."
-                    }
-                }
-            ]
+          "name": "Listar tipos de activos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tipos_activos.php",
+            "description": "Requiere sesión autenticada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "name": "Usuarios",
-            "description": "Operaciones de administración; requieren iniciar sesión como Admin.",
-            "item": [
-                {
-                    "name": "Listar usuarios",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/usuarios.php?page=1&limit=50"
-                    }
-                },
-                {
-                    "name": "Crear usuario",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "type": "text/javascript",
-                                "exec": [
-                                    "const respuesta = pm.response.json();",
-                                    "if (respuesta.data && respuesta.data._id) {",
-                                    "    pm.collectionVariables.set('usuario_id', respuesta.data._id);",
-                                    "    if (pm.environment && pm.environment.name) {",
-                                    "        pm.environment.set('usuario_id', respuesta.data._id);",
-                                    "    }",
-                                    "}"
-                                ]
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"nombre\": \"Usuario Postman\",\n    \"email\": \"{{nuevo_email}}\",\n    \"password\": \"Usuario-Demo-2026!\",\n    \"rol\": \"Usuario\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/usuarios.php"
-                    }
-                },
-                {
-                    "name": "Actualizar usuario",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"nombre\": \"Usuario Postman Actualizado\",\n    \"email\": \"{{nuevo_email}}\",\n    \"rol\": \"Usuario\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/usuarios.php?id={{usuario_id}}"
-                    }
-                },
-                {
-                    "name": "Eliminar usuario",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "url": "{{base_url}}/usuarios.php?id={{usuario_id}}"
-                    }
+          "name": "400 - Crear tipo vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tipos_activos.php",
+            "description": "Prueba esperada: 400 por nombre vacío. POST requiere rol Admin o Tecnico y token CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nombre\": \" \"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
                 }
-            ]
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
         },
         {
-            "name": "Tipos de Activos",
-            "item": [
-                {
-                    "name": "Listar tipos",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/tipos_activos.php"
-                    }
-                },
-                {
-                    "name": "Crear tipo",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"nombre\": \"LECTOR DE CÓDIGO\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/tipos_activos.php"
-                    }
+          "name": "Crear tipo dinámico para pruebas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tipos_activos.php",
+            "description": "Crea un tipo único en mayúsculas y lo guarda en tipo_activo para usarlo en los activos siguientes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nombre\": \"{{tipo_activo}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
                 }
-            ]
-        },
-        {
-            "name": "Activos",
-            "item": [
-                {
-                    "name": "Listar activos",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/activos.php?page=1&limit=50"
-                    }
-                },
-                {
-                    "name": "Consultar activo por código",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/activos.php?codigo={{codigo_activo}}"
-                    }
-                },
-                {
-                    "name": "Obtener siguiente código",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/activos.php?siguiente_codigo=POSTM"
-                    }
-                },
-                {
-                    "name": "Crear activo",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "type": "text/javascript",
-                                "exec": [
-                                    "const respuesta = pm.response.json();",
-                                    "if (respuesta.data && respuesta.data._id) {",
-                                    "    pm.collectionVariables.set('activo_id', respuesta.data._id);",
-                                    "    pm.collectionVariables.set('codigo_activo', respuesta.data.codigo_activo);",
-                                    "    if (pm.environment && pm.environment.name) {",
-                                    "        pm.environment.set('activo_id', respuesta.data._id);",
-                                    "        pm.environment.set('codigo_activo', respuesta.data.codigo_activo);",
-                                    "    }",
-                                    "}"
-                                ]
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"codigo_activo\": \"{{codigo_activo}}\",\n    \"nombre\": \"Equipo de prueba Postman\",\n    \"tipo\": \"{{tipo_activo}}\",\n    \"marca\": \"Lenovo\",\n    \"modelo\": \"ThinkCentre M70s\",\n    \"serie\": \"POSTMAN-ESPE-0001\",\n    \"ubicacion\": \"Laboratorio de pruebas\",\n    \"estado\": \"Operativo\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/activos.php",
-                        "description": "Al ejecutar con éxito, copia data._id de la respuesta a la variable activo_id. Usa un código y serie nuevos si se repite el request."
-                    }
-                },
-                {
-                    "name": "Actualizar activo",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"codigo_activo\": \"{{codigo_activo}}\",\n    \"nombre\": \"Equipo de prueba Postman actualizado\",\n    \"tipo\": \"{{tipo_activo}}\",\n    \"marca\": \"Lenovo\",\n    \"modelo\": \"ThinkCentre M70s\",\n    \"serie\": \"POSTMAN-ESPE-0001\",\n    \"ubicacion\": \"Laboratorio de pruebas\",\n    \"estado\": \"Operativo\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/activos.php?id={{activo_id}}"
-                    }
-                },
-                {
-                    "name": "Eliminar activo",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "url": "{{base_url}}/activos.php?id={{activo_id}}",
-                        "description": "El servidor rechazará la eliminación si existen tickets relacionados con el activo."
-                    }
-                }
-            ]
-        },
-        {
-            "name": "Tickets",
-            "item": [
-                {
-                    "name": "Listar tickets",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/tickets.php?page=1&limit=50"
-                    }
-                },
-                {
-                    "name": "Consultar ticket por ID",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}"
-                    }
-                },
-                {
-                    "name": "Consultar ticket por código",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/tickets.php?codigo_ticket={{codigo_ticket}}"
-                    }
-                },
-                {
-                    "name": "Crear ticket",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "type": "text/javascript",
-                                "exec": [
-                                    "const respuesta = pm.response.json();",
-                                    "if (respuesta.data && respuesta.data._id) {",
-                                    "    pm.collectionVariables.set('ticket_id', respuesta.data._id);",
-                                    "    pm.collectionVariables.set('codigo_ticket', respuesta.data.codigo_ticket);",
-                                    "    if (pm.environment && pm.environment.name) {",
-                                    "        pm.environment.set('ticket_id', respuesta.data._id);",
-                                    "        pm.environment.set('codigo_ticket', respuesta.data.codigo_ticket);",
-                                    "    }",
-                                    "}"
-                                ]
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"codigo_activo\": \"{{codigo_activo}}\",\n    \"titulo\": \"Prueba de creación desde Postman\",\n    \"descripcion\": \"Se registra esta incidencia para validar la API REST y el cálculo automático del SLA.\",\n    \"prioridad\": \"Media\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/tickets.php",
-                        "description": "Guarda automáticamente data._id y codigo_ticket en las variables de colección y en el entorno seleccionado. tecnico_asignado_id se omite en este ejemplo para que funcione sin configuración adicional."
-                    }
-                },
-                {
-                    "name": "Agregar comentario",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"mensaje\": \"Se adjunta información adicional para el seguimiento del caso.\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}"
-                    }
-                },
-                {
-                    "name": "Cambiar estado del ticket",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"estado\": \"En Proceso\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}",
-                        "description": "Este ejemplo realiza Abierto a En Proceso. Cambia el estado según la transición vigente del ticket."
-                    }
-                },
-                {
-                    "name": "Eliminar ticket",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "X-CSRF-Token",
-                                "value": "{{csrf_token}}"
-                            }
-                        ],
-                        "url": "{{base_url}}/tickets.php?id={{ticket_id}}",
-                        "description": "Solo Admin puede borrar tickets Abiertos sin comentarios."
-                    }
-                }
-            ]
-        },
-        {
-            "name": "Dashboard",
-            "item": [
-                {
-                    "name": "Obtener indicadores y gráficos",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/dashboard.php",
-                        "description": "Devuelve conteos por estado, técnico y cumplimiento mensual de SLA."
-                    }
-                }
-            ]
-        },
-        {
-            "name": "Reportes PDF",
-            "item": [
-                {
-                    "name": "Obtener acta por ID de ticket",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/reporte_pdf.php?id={{ticket_id}}",
-                        "description": "Disponible para tickets Resueltos o Cerrados. La API entrega contenido_base64 dentro de JSON."
-                    }
-                },
-                {
-                    "name": "Obtener acta por código de ticket",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": "{{base_url}}/reporte_pdf.php?codigo_ticket={{codigo_ticket}}"
-                    }
-                }
-            ]
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tipo_activo\", \"POSTMAN-\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data.nombre) { pm.collectionVariables.set(\"tipo_activo\", payload.data.nombre); }"
+                ]
+              }
+            }
+          ]
         }
-    ]
+      ]
+    },
+    {
+      "name": "Activos",
+      "description": "GET, POST, PUT y DELETE. Las escrituras requieren Admin o Tecnico y X-CSRF-Token. GET también ofrece código, ID, siguiente_codigo y filtros.",
+      "item": [
+        {
+          "name": "Listar activos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?page=1&limit=50&tipo={{filtro_tipo}}&estado={{filtro_estado}}&q={{busqueda_activo}}",
+            "description": "La API acepta page, limit, tipo, estado y q; valores de filtro vacíos se ignoran."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener siguiente código",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?siguiente_codigo=POSTM",
+            "description": "Admin o Tecnico. El test guarda data.codigo_activo en la variable de colección."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data.codigo_activo) { pm.collectionVariables.set(\"codigo_activo\", payload.data.codigo_activo); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Código de activo inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?codigo=CODIGO-INVALIDO",
+            "description": "Prueba esperada: 400 por incumplir el formato ACT-AREA-001."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Activo inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?codigo={{codigo_activo_inexistente}}",
+            "description": "Prueba esperada: 404; el código respeta el formato y no existe."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Crear activo con código inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php",
+            "description": "Prueba esperada: 400 por código inválido. Requiere Admin o Tecnico y CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"CODIGO-INVALIDO\",\r\n  \"nombre\": \"Equipo de prueba inválido\",\r\n  \"tipo\": \"{{tipo_activo}}\",\r\n  \"marca\": \"Lenovo\",\r\n  \"modelo\": \"ThinkCentre M70s\",\r\n  \"serie\": \"POSTMAN-INVALIDO\",\r\n  \"ubicacion\": \"Laboratorio de pruebas\",\r\n  \"estado\": \"Operativo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear activo de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php",
+            "description": "Crea un activo y genera qr_base64. Ejecuta antes Obtener siguiente código y Crear tipo dinámico.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo}}\",\r\n  \"nombre\": \"Equipo de prueba Postman\",\r\n  \"tipo\": \"{{tipo_activo}}\",\r\n  \"marca\": \"Lenovo\",\r\n  \"modelo\": \"ThinkCentre M70s\",\r\n  \"serie\": \"{{serie_activo}}\",\r\n  \"ubicacion\": \"Laboratorio de pruebas\",\r\n  \"estado\": \"Operativo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"serie_activo\", \"POSTMAN-ESPE-\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data._id) { pm.collectionVariables.set(\"activo_id\", payload.data._id); }",
+                  "if (payload.data && payload.data.codigo_activo) { pm.collectionVariables.set(\"codigo_activo\", payload.data.codigo_activo); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar activo por código",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?codigo={{codigo_activo}}",
+            "description": "Devuelve la ficha del activo y el historial de tickets, incluidos sus comentarios."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar activo por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?id={{activo_id}}",
+            "description": "Requiere ejecutar Crear activo para llenar activo_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar activo de prueba",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?id={{activo_id}}",
+            "description": "Reemplaza los campos editables y vuelve a generar el QR. Requiere Admin o Tecnico y CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo}}\",\r\n  \"nombre\": \"Equipo de prueba Postman actualizado\",\r\n  \"tipo\": \"{{tipo_activo}}\",\r\n  \"marca\": \"Lenovo\",\r\n  \"modelo\": \"ThinkCentre M70s\",\r\n  \"serie\": \"{{serie_activo}}\",\r\n  \"ubicacion\": \"Laboratorio de pruebas\",\r\n  \"estado\": \"Operativo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener siguiente código para activo temporal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?siguiente_codigo=POSTQ",
+            "description": "Prepara un activo sin tickets para demostrar DELETE; guarda el código en codigo_activo_eliminable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data.codigo_activo) { pm.collectionVariables.set(\"codigo_activo_eliminable\", payload.data.codigo_activo); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear activo temporal para DELETE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php",
+            "description": "Crea un segundo activo sin tickets asociados. Se elimina en la petición siguiente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo_eliminable}}\",\r\n  \"nombre\": \"Activo temporal Postman\",\r\n  \"tipo\": \"{{tipo_activo}}\",\r\n  \"marca\": \"Prueba\",\r\n  \"modelo\": \"Temporal\",\r\n  \"serie\": \"{{serie_activo_eliminable}}\",\r\n  \"ubicacion\": \"Laboratorio de pruebas\",\r\n  \"estado\": \"Operativo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"serie_activo_eliminable\", \"POSTMAN-DEL-\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data._id) { pm.collectionVariables.set(\"activo_id_eliminable\", payload.data._id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar activo temporal",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/activos.php?id={{activo_id_eliminable}}",
+            "description": "DELETE funciona cuando el activo no tiene tickets asociados. Usa el activo temporal creado justo antes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "description": "GET, POST, PUT y DELETE. Los comentarios usan POST con id; no existe PATCH. Los PUT respetan flujo de estados y permisos.",
+      "item": [
+        {
+          "name": "Listar tickets con filtros y búsqueda",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?page=1&limit=50&estado={{filtro_estado_ticket}}&prioridad={{filtro_prioridad}}&codigo_activo={{codigo_activo}}&tecnico_id={{tecnico_id}}&q={{busqueda_ticket}}",
+            "description": "Acepta filtros estado, prioridad, codigo_activo, tecnico_id, q o buscar, page y limit. Solo Admin o Tecnico pueden filtrar por tecnico_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar tickets con alias buscar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?buscar={{busqueda_ticket}}&page=1&limit=50",
+            "description": "Demuestra el alias buscar; busca por código, título, descripción y datos del activo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Ticket inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{id_inexistente}}",
+            "description": "Prueba esperada: 404 para un ObjectId válido sin ticket asociado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Ticket inexistente por código",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?codigo_ticket={{codigo_ticket_inexistente}}",
+            "description": "Prueba esperada: 404. El código respeta el formato TCK-AAAA-NNNN pero no existe."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Crear ticket con título vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php",
+            "description": "Prueba esperada: 400 por titulo vacío. Ejecuta después de Crear activo para que codigo_activo exista.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo}}\",\r\n  \"titulo\": \"\",\r\n  \"descripcion\": \"Descripción válida para provocar solamente el error de título requerido.\",\r\n  \"prioridad\": \"Media\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Crear ticket con activo inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php",
+            "description": "Prueba esperada: 404 porque el activo válido por formato no existe. El resto de campos son válidos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo_inexistente}}\",\r\n  \"titulo\": \"Incidencia de prueba\",\r\n  \"descripcion\": \"Descripción suficientemente extensa para cumplir con el mínimo requerido.\",\r\n  \"prioridad\": \"Media\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear ticket de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php",
+            "description": "Crea ticket Abierto; el backend genera codigo_ticket, calcula SLA y captura el ID y código de la respuesta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo}}\",\r\n  \"titulo\": \"Prueba de creación desde Postman\",\r\n  \"descripcion\": \"Se registra una incidencia para verificar el flujo REST, los comentarios y el cálculo automático del SLA.\",\r\n  \"prioridad\": \"Media\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data._id) { pm.collectionVariables.set(\"ticket_id\", payload.data._id); }",
+                  "if (payload.data && payload.data.codigo_ticket) { pm.collectionVariables.set(\"codigo_ticket\", payload.data.codigo_ticket); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar ticket por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Requiere crear un ticket para llenar ticket_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar ticket por código",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?codigo_ticket={{codigo_ticket}}",
+            "description": "El código se captura al crear el ticket."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agregar comentario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Añade un comentario anidado al ticket abierto; el cuerpo solo admite mensaje.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"mensaje\": \"Se adjunta información adicional para el seguimiento de esta incidencia.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar título, descripción y prioridad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Actualiza campos admitidos. El cambio de prioridad recalcula fecha_limite_sla.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Incidencia Postman actualizada\",\r\n  \"descripcion\": \"Se actualizan los detalles de la incidencia desde la colección de Postman.\",\r\n  \"prioridad\": \"Alta\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignar técnico al ticket",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Solo Admin puede asignar. Ejecuta Listar usuarios para guardar un tecnico_id válido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"tecnico_asignado_id\": \"{{tecnico_id}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar a En Proceso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Transición permitida desde Abierto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"estado\": \"En Proceso\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar a Resuelto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Transición permitida desde En Proceso. Después de resolver se puede descargar el acta PDF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"estado\": \"Resuelto\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar a Cerrado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id}}",
+            "description": "Transición permitida desde Resuelto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"estado\": \"Cerrado\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Búsqueda con parámetro demasiado largo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "description": "Prueba esperada: 400 porque q supera el máximo de 120 caracteres."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear ticket temporal para DELETE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php",
+            "description": "Crea un segundo ticket Abierto sin comentarios y guarda ticket_id_eliminable; se elimina inmediatamente después.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"codigo_activo\": \"{{codigo_activo}}\",\r\n  \"titulo\": \"Ticket temporal para eliminación\",\r\n  \"descripcion\": \"Este ticket temporal solo valida el método DELETE y permanece sin comentarios.\",\r\n  \"prioridad\": \"Baja\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const payload = pm.response.json();",
+                  "if (payload.data && payload.data._id) { pm.collectionVariables.set(\"ticket_id_eliminable\", payload.data._id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar ticket temporal",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tickets.php?id={{ticket_id_eliminable}}",
+            "description": "Solo Admin puede eliminar tickets Abiertos sin comentarios. Usa el ticket temporal creado justo antes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Endpoint de solo lectura, restringido a Admin y Tecnico.",
+      "item": [
+        {
+          "name": "Obtener indicadores y gráficos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/dashboard.php",
+            "description": "Solo Admin o Tecnico. Devuelve indicadores y datos agregados para tickets por estado, técnico y SLA mensual."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notificaciones",
+      "description": "Polling ligero protegido para Admin y Tecnico; el cursor se captura desde la respuesta inicial.",
+      "item": [
+        {
+          "name": "Inicializar cursor sin tickets antiguos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/notificaciones.php",
+            "description": "Sin nuevos_desde devuelve server_time y lista tickets vacía para no generar avisos históricos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"La respuesta incluye server_time y tickets\", function () { pm.expect(payload.server_time).to.be.a(\"string\"); pm.expect(payload.tickets).to.be.an(\"array\"); });",
+                  "pm.collectionVariables.set(\"nuevos_desde\", payload.server_time);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar tickets posteriores al cursor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/notificaciones.php?nuevos_desde={{nuevos_desde}}",
+            "description": "Admin o Tecnico. Busca estrictamente fecha_creacion > nuevos_desde y devuelve codigo, titulo, prioridad, activo_codigo y fecha_creacion."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Cursor ISO 8601 inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/notificaciones.php?nuevos_desde=ayer",
+            "description": "Prueba esperada: 400 porque nuevos_desde debe ser fecha ISO 8601 con zona horaria."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reportes PDF",
+      "description": "Solo GET. Admin y Tecnico consultan cualquier ticket; Usuario solo los de su propiedad. El ticket debe estar Resuelto o Cerrado.",
+      "item": [
+        {
+          "name": "400 - Falta ID y código de ticket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/reporte_pdf.php",
+            "description": "Prueba esperada: 400, debe indicarse exactamente uno de id o codigo_ticket."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Acta para ticket inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/reporte_pdf.php?id={{id_inexistente}}",
+            "description": "Prueba esperada: 404 con ObjectId válido no registrado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('La respuesta contiene un error JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener acta por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/reporte_pdf.php?id={{ticket_id}}",
+            "description": "Solo tickets Resueltos o Cerrados; devuelve filename, mime_type y contenido_base64 dentro de data."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener acta por código",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/reporte_pdf.php?codigo_ticket={{codigo_ticket}}",
+            "description": "Alternativa al ID; utiliza código TCK-AAAA-0000 o superior."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth - cierre de sesión",
+      "description": "Ejecuta Logout solamente al finalizar el resto de la colección, porque invalida la cookie y el token CSRF.",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth.php",
+            "description": "Cierra la sesión activa; requiere cookie y X-CSRF-Token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/helpdesk-espe",
+      "type": "string",
+      "description": "Raíz del proyecto local; cada request agrega /api/."
+    },
+    {
+      "key": "csrf_token",
+      "value": "",
+      "type": "string",
+      "description": "Se guarda automáticamente tras Login."
+    },
+    {
+      "key": "login_email",
+      "value": "admin@espe.edu.ec",
+      "type": "string",
+      "description": "Correo del administrador de prueba creado por seed_data.php."
+    },
+    {
+      "key": "login_password",
+      "value": "Admin-ESPE-2026!",
+      "type": "string",
+      "description": "Contraseña de prueba del seed del proyecto."
+    },
+    {
+      "key": "usuario_rol",
+      "value": "",
+      "type": "string",
+      "description": "Rol devuelto al iniciar sesión."
+    },
+    {
+      "key": "nuevo_email",
+      "value": "",
+      "type": "string",
+      "description": "Se genera antes de Crear usuario de prueba."
+    },
+    {
+      "key": "nuevo_usuario_password",
+      "value": "Usuario-Postman-2026!",
+      "type": "string"
+    },
+    {
+      "key": "usuario_id",
+      "value": "",
+      "type": "string",
+      "description": "Se captura al crear usuario."
+    },
+    {
+      "key": "tecnico_id",
+      "value": "",
+      "type": "string",
+      "description": "Se captura al listar usuarios con rol Tecnico."
+    },
+    {
+      "key": "id_inexistente",
+      "value": "000000000000000000000000",
+      "type": "string",
+      "description": "ObjectId válido que no corresponde a un registro sembrado."
+    },
+    {
+      "key": "tipo_activo",
+      "value": "",
+      "type": "string",
+      "description": "Se genera y guarda al crear el tipo dinámico."
+    },
+    {
+      "key": "codigo_activo",
+      "value": "",
+      "type": "string",
+      "description": "Se captura desde activos.php?siguiente_codigo=POSTM."
+    },
+    {
+      "key": "codigo_activo_inexistente",
+      "value": "ACT-ERRX-9999",
+      "type": "string"
+    },
+    {
+      "key": "activo_id",
+      "value": "",
+      "type": "string",
+      "description": "Se captura al crear el activo."
+    },
+    {
+      "key": "serie_activo",
+      "value": "",
+      "type": "string",
+      "description": "Se genera antes de crear el activo."
+    },
+    {
+      "key": "codigo_activo_eliminable",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activo_id_eliminable",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "serie_activo_eliminable",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticket_id",
+      "value": "",
+      "type": "string",
+      "description": "Se captura al crear el ticket principal."
+    },
+    {
+      "key": "ticket_id_eliminable",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_ticket",
+      "value": "",
+      "type": "string",
+      "description": "Se captura al crear el ticket principal."
+    },
+    {
+      "key": "codigo_ticket_inexistente",
+      "value": "TCK-2025-999999",
+      "type": "string"
+    },
+    {
+      "key": "nuevos_desde",
+      "value": "",
+      "type": "string",
+      "description": "Se captura al inicializar el cursor de notificaciones."
+    },
+    {
+      "key": "busqueda_usuario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "busqueda_activo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "busqueda_ticket",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filtro_tipo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filtro_estado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filtro_estado_ticket",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filtro_prioridad",
+      "value": "",
+      "type": "string"
+    }
+  ]
 }

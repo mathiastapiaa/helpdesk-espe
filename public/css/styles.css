@@ -1336,7 +1336,7 @@ textarea.form-control {
         max-width: 100%;
     }
 }
-
+/* 
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -1346,8 +1346,8 @@ textarea.form-control {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
-}
-
+} 
+*/
 /* En pantallas grandes la navegación queda como rail y crece al pasar el cursor. */
 @media (min-width: 992px) {
     .sidebar {
