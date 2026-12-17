@@ -1,0 +1,63 @@
+[{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a0e"
+  },
+  "nombre": "LAPTOP",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.293Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a0f"
+  },
+  "nombre": "PC DE ESCRITORIO",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.322Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a10"
+  },
+  "nombre": "SWITCH",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.323Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a11"
+  },
+  "nombre": "ROUTER",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.323Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a12"
+  },
+  "nombre": "IMPRESORA",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.323Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a13"
+  },
+  "nombre": "PROYECTOR",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.323Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a14"
+  },
+  "nombre": "ACCESS POINT",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  }
+}]

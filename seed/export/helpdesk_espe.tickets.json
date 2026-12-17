@@ -1,0 +1,920 @@
+[{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a1f"
+  },
+  "codigo_ticket": "TCK-2026-0001",
+  "codigo_activo": "ACT-LAB01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-12-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-12-07T10:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Resuelto",
+  "fecha_actualizacion": {
+    "$date": "2026-12-07T11:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-12-07T11:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-12-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-07T12:00:00.000Z"
+  },
+  "prioridad": "Critica",
+  "sla_cumplido": true,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Falla intermitente de inicio de sesión"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a20"
+  },
+  "codigo_ticket": "TCK-2026-0002",
+  "codigo_activo": "ACT-OFI01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-12-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-12-07T15:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Cerrado",
+  "fecha_actualizacion": {
+    "$date": "2026-12-07T16:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-12-07T16:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-12-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-07T14:00:00.000Z"
+  },
+  "prioridad": "Alta",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Revisión de actualización del sistema"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a21"
+  },
+  "codigo_ticket": "TCK-2026-0003",
+  "codigo_activo": "ACT-ADM01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-11-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-11-07T16:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Cerrado",
+  "fecha_actualizacion": {
+    "$date": "2026-11-07T17:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-11-07T17:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-11-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-11-07T22:00:00.000Z"
+  },
+  "prioridad": "Media",
+  "sla_cumplido": true,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Impresora no toma el papel"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a22"
+  },
+  "codigo_ticket": "TCK-2026-0004",
+  "codigo_activo": "ACT-AUL01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-11-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-11-08T11:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Resuelto",
+  "fecha_actualizacion": {
+    "$date": "2026-11-08T12:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-11-08T12:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-11-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-11-08T10:00:00.000Z"
+  },
+  "prioridad": "Baja",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Ajuste de enfoque del proyector"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a23"
+  },
+  "codigo_ticket": "TCK-2026-0005",
+  "codigo_activo": "ACT-RED01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-10-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-10-07T11:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Resuelto",
+  "fecha_actualizacion": {
+    "$date": "2026-10-07T12:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-10-07T12:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-10-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-10-07T14:00:00.000Z"
+  },
+  "prioridad": "Alta",
+  "sla_cumplido": true,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Pérdida de conectividad en el switch"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a24"
+  },
+  "codigo_ticket": "TCK-2026-0006",
+  "codigo_activo": "ACT-RED01-002",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-10-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-10-07T13:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Cerrado",
+  "fecha_actualizacion": {
+    "$date": "2026-10-07T14:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-10-07T14:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-10-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-10-07T12:00:00.000Z"
+  },
+  "prioridad": "Critica",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Intermitencia en el enlace de red"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a25"
+  },
+  "codigo_ticket": "TCK-2026-0007",
+  "codigo_activo": "ACT-LAB01-002",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-09-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-09-08T00:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Cerrado",
+  "fecha_actualizacion": {
+    "$date": "2026-09-08T01:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-09-08T01:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-09-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-09-08T10:00:00.000Z"
+  },
+  "prioridad": "Baja",
+  "sla_cumplido": true,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Instalación de software institucional"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a26"
+  },
+  "codigo_ticket": "TCK-2026-0008",
+  "codigo_activo": "ACT-OFI01-002",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-09-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-09-07T23:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Resuelto",
+  "fecha_actualizacion": {
+    "$date": "2026-09-08T00:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-09-08T00:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-09-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-09-07T22:00:00.000Z"
+  },
+  "prioridad": "Media",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Equipo lento al iniciar aplicaciones"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a27"
+  },
+  "codigo_ticket": "TCK-2026-0009",
+  "codigo_activo": "ACT-RED02-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-08-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-08-07T10:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Resuelto",
+  "fecha_actualizacion": {
+    "$date": "2026-08-07T11:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-08-07T11:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-08-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-08-07T12:00:00.000Z"
+  },
+  "prioridad": "Critica",
+  "sla_cumplido": true,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Punto de acceso sin señal inalámbrica"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a28"
+  },
+  "codigo_ticket": "TCK-2026-0010",
+  "codigo_activo": "ACT-LAB02-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-08-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-08-07T15:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Cerrado",
+  "fecha_actualizacion": {
+    "$date": "2026-08-07T16:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-08-07T16:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-08-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-08-07T14:00:00.000Z"
+  },
+  "prioridad": "Alta",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Diagnóstico de batería del equipo"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a29"
+  },
+  "codigo_ticket": "TCK-2026-0011",
+  "codigo_activo": "ACT-AUL01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-07-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-07-07T16:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Cerrado",
+  "fecha_actualizacion": {
+    "$date": "2026-07-07T17:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-07-07T17:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-07-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-07-07T22:00:00.000Z"
+  },
+  "prioridad": "Media",
+  "sla_cumplido": true,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Proyector sin señal HDMI"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a2a"
+  },
+  "codigo_ticket": "TCK-2026-0012",
+  "codigo_activo": "ACT-ADM01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Reporto el inconveniente y adjunto los detalles para su revisión.",
+      "fecha": {
+        "$date": "2026-07-07T10:05:00.000Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "Se realizó el diagnóstico y se documentó la solución aplicada al equipo.",
+      "fecha": {
+        "$date": "2026-07-08T11:58:00.000Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Incidencia de prueba para mostrar el flujo de atención, los comentarios y el cálculo de SLA.",
+  "estado": "Resuelto",
+  "fecha_actualizacion": {
+    "$date": "2026-07-08T12:00:00.000Z"
+  },
+  "fecha_cierre": {
+    "$date": "2026-07-08T12:00:00.000Z"
+  },
+  "fecha_creacion": {
+    "$date": "2026-07-07T10:00:00.000Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-07-08T10:00:00.000Z"
+  },
+  "prioridad": "Baja",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Configuración de impresora de red"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a2b"
+  },
+  "codigo_ticket": "TCK-2026-0013",
+  "codigo_activo": "ACT-LAB01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Se registra el caso para atención del departamento de soporte.",
+      "fecha": {
+        "$date": "2026-12-16T07:05:57.324Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Caso de demostración pendiente de cierre, con fechas preparadas para visualizar el semáforo SLA.",
+  "estado": "Abierto",
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  },
+  "fecha_cierre": null,
+  "fecha_creacion": {
+    "$date": "2026-12-16T07:02:57.324Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-16T19:02:57.324Z"
+  },
+  "prioridad": "Media",
+  "sla_cumplido": false,
+  "tecnico_asignado": null,
+  "titulo": "No reconoce la red inalámbrica"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a2c"
+  },
+  "codigo_ticket": "TCK-2026-0014",
+  "codigo_activo": "ACT-OFI01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Se registra el caso para atención del departamento de soporte.",
+      "fecha": {
+        "$date": "2026-12-17T00:05:57.324Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Caso de demostración pendiente de cierre, con fechas preparadas para visualizar el semáforo SLA.",
+  "estado": "Abierto",
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  },
+  "fecha_cierre": null,
+  "fecha_creacion": {
+    "$date": "2026-12-17T00:02:57.324Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-17T04:02:57.324Z"
+  },
+  "prioridad": "Alta",
+  "sla_cumplido": false,
+  "tecnico_asignado": null,
+  "titulo": "Solicitud de revisión de equipo"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a2d"
+  },
+  "codigo_ticket": "TCK-2026-0015",
+  "codigo_activo": "ACT-ADM01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Se registra el caso para atención del departamento de soporte.",
+      "fecha": {
+        "$date": "2026-12-15T21:05:57.324Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Caso de demostración pendiente de cierre, con fechas preparadas para visualizar el semáforo SLA.",
+  "estado": "Abierto",
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  },
+  "fecha_cierre": null,
+  "fecha_creacion": {
+    "$date": "2026-12-15T21:02:57.324Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-16T21:02:57.324Z"
+  },
+  "prioridad": "Baja",
+  "sla_cumplido": false,
+  "tecnico_asignado": null,
+  "titulo": "La impresora deja una marca en las hojas"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a2e"
+  },
+  "codigo_ticket": "TCK-2026-0016",
+  "codigo_activo": "ACT-RED01-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Se registra el caso para atención del departamento de soporte.",
+      "fecha": {
+        "$date": "2026-12-17T02:05:57.324Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "El equipo está en diagnóstico; actualizaré el ticket cuando concluya la revisión.",
+      "fecha": {
+        "$date": "2026-12-17T02:17:57.324Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Caso de demostración pendiente de cierre, con fechas preparadas para visualizar el semáforo SLA.",
+  "estado": "En Proceso",
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  },
+  "fecha_cierre": null,
+  "fecha_creacion": {
+    "$date": "2026-12-17T02:02:57.324Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-17T04:02:57.324Z"
+  },
+  "prioridad": "Critica",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Interrupción de conectividad en laboratorio"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a2f"
+  },
+  "codigo_ticket": "TCK-2026-0017",
+  "codigo_activo": "ACT-RED02-001",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Se registra el caso para atención del departamento de soporte.",
+      "fecha": {
+        "$date": "2026-12-17T00:05:57.324Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 2",
+      "rol": "Tecnico",
+      "mensaje": "El equipo está en diagnóstico; actualizaré el ticket cuando concluya la revisión.",
+      "fecha": {
+        "$date": "2026-12-17T00:17:57.324Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Caso de demostración pendiente de cierre, con fechas preparadas para visualizar el semáforo SLA.",
+  "estado": "En Proceso",
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  },
+  "fecha_cierre": null,
+  "fecha_creacion": {
+    "$date": "2026-12-17T00:02:57.324Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-17T04:02:57.324Z"
+  },
+  "prioridad": "Alta",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0c",
+    "nombre": "Técnico de Soporte 2"
+  },
+  "titulo": "Cobertura inalámbrica inestable"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b842748aff00bb31a30"
+  },
+  "codigo_ticket": "TCK-2026-0018",
+  "codigo_activo": "ACT-OFI01-002",
+  "comentarios": [
+    {
+      "autor": "Usuario de Prueba",
+      "rol": "Usuario",
+      "mensaje": "Se registra el caso para atención del departamento de soporte.",
+      "fecha": {
+        "$date": "2026-12-15T21:05:57.324Z"
+      }
+    },
+    {
+      "autor": "Técnico de Soporte 1",
+      "rol": "Tecnico",
+      "mensaje": "El equipo está en diagnóstico; actualizaré el ticket cuando concluya la revisión.",
+      "fecha": {
+        "$date": "2026-12-15T21:17:57.324Z"
+      }
+    }
+  ],
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "descripcion": "Caso de demostración pendiente de cierre, con fechas preparadas para visualizar el semáforo SLA.",
+  "estado": "En Proceso",
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:02:57.324Z"
+  },
+  "fecha_cierre": null,
+  "fecha_creacion": {
+    "$date": "2026-12-15T21:02:57.324Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-16T21:02:57.324Z"
+  },
+  "prioridad": "Baja",
+  "sla_cumplido": false,
+  "tecnico_asignado": {
+    "id": "6b1b0b832748aff00bb31a0b",
+    "nombre": "Técnico de Soporte 1"
+  },
+  "titulo": "Revisión de periféricos del puesto"
+},
+{
+  "_id": {
+    "$oid": "6b23562ba40c63f8ed006b18"
+  },
+  "codigo_ticket": "TCK-2026-0019",
+  "codigo_activo": "ACT-ADM01-001",
+  "titulo": "La impresora esta con fallas de tinta",
+  "descripcion": "Se escurre la tinta cuando se quiere imprimir algun documento",
+  "prioridad": "Critica",
+  "estado": "Abierto",
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "tecnico_asignado": null,
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:25:31.217Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-17T05:25:31.217Z"
+  },
+  "fecha_cierre": null,
+  "sla_cumplido": false,
+  "comentarios": [],
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:25:31.217Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b235bbca40c63f8ed006b1f"
+  },
+  "codigo_ticket": "TCK-2026-0020",
+  "codigo_activo": "ACT-RED01-001",
+  "titulo": "Switch con fallas de conectividad",
+  "descripcion": "problemas con la red del laboratorio",
+  "prioridad": "Critica",
+  "estado": "En Proceso",
+  "creado_por": {
+    "id": "6b1b0b832748aff00bb31a0d",
+    "nombre": "Usuario de Prueba"
+  },
+  "tecnico_asignado": null,
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:49:16.114Z"
+  },
+  "fecha_limite_sla": {
+    "$date": "2026-12-17T05:49:16.114Z"
+  },
+  "fecha_cierre": null,
+  "sla_cumplido": false,
+  "comentarios": [
+    {
+      "autor": "Administración HelpDesk",
+      "rol": "Admin",
+      "mensaje": "Estado cambiado: Abierto → En Proceso.",
+      "fecha": {
+        "$date": "2026-12-17T03:49:49.204Z"
+      }
+    }
+  ],
+  "fecha_actualizacion": {
+    "$date": "2026-12-17T03:49:49.204Z"
+  }
+}]

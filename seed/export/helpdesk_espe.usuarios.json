@@ -1,0 +1,48 @@
+[{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a0a"
+  },
+  "email": "admin@espe.edu.ec",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:56.896Z"
+  },
+  "nombre": "Administración HelpDesk",
+  "password": "$2y$10$L7NBgblRoynVsfDD28fveexl.oL70SBs67pNa1nbdN0lUz06jL9mG",
+  "rol": "Admin"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a0b"
+  },
+  "email": "tecnico1@espe.edu.ec",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.191Z"
+  },
+  "nombre": "Técnico de Soporte 1",
+  "password": "$2y$10$vsYnY.6Vw27fRRxZxkiV5eKblHvIV.Krqw5LDLNGcSY4bGoXpxp3y",
+  "rol": "Tecnico"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a0c"
+  },
+  "email": "tecnico2@espe.edu.ec",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.240Z"
+  },
+  "nombre": "Técnico de Soporte 2",
+  "password": "$2y$10$lZlHFXDW4mAzMg/Z7Ym06uhbR/4/FTApQfwUOBNYTzVuR3/.kIuzS",
+  "rol": "Tecnico"
+},
+{
+  "_id": {
+    "$oid": "6b1b0b832748aff00bb31a0d"
+  },
+  "email": "usuario@espe.edu.ec",
+  "fecha_creacion": {
+    "$date": "2026-12-17T03:02:57.292Z"
+  },
+  "nombre": "Usuario de Prueba",
+  "password": "$2y$10$Zae/ccwSeImy.jX0aTBYM.7EboVUAPPqsTf0zsdygdgXBouI/a6Xy",
+  "rol": "Usuario"
+}]
