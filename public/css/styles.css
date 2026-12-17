@@ -1,9 +1,9 @@
 /* Variables globales con la paleta institucional de ESPE. */
 :root {
-    --espe-green: #006837;
-    --espe-green-hover: #008b45;
-    --espe-green-dark: #004d29;
-    --espe-mint: #e8f5e9;
+    --espe-green: #234237;
+    --espe-green-hover: #2e5648;
+    --espe-green-dark: #1b2622;
+    --espe-mint: #e8f0ed;
     --espe-gold: #d4af37;
     --surface: #ffffff;
     --page-bg: #f4f6f9;
@@ -71,8 +71,8 @@ a:hover {
 
 .btn-outline-espe:hover,
 .btn-outline-espe:focus-visible {
-    border-color: var(--espe-green);
-    background: var(--espe-green);
+    border-color: var(--espe-green-hover);
+    background: var(--espe-green-hover);
     color: #ffffff;
 }
 
@@ -141,9 +141,9 @@ a:hover {
     height: 2.5rem;
     flex: 0 0 auto;
     place-items: center;
-    border: 1px solid rgba(212, 175, 55, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 0.75rem;
-    color: var(--espe-gold);
+    color: #ffffff;
     font-size: 1.25rem;
 }
 
@@ -153,8 +153,13 @@ a:hover {
 }
 
 .brand-copy strong {
+    color: #ffffff;
     font-size: 0.93rem;
     letter-spacing: 0.015em;
+}
+
+.sidebar-brand .brand-copy strong {
+    color: #ffffff;
 }
 
 .brand-copy small {
@@ -367,6 +372,109 @@ a:hover {
     font-weight: 650;
 }
 
+/* Mantiene los filtros de tablas en una fila y permite que fluyan en móvil. */
+.ticket-table-header,
+.asset-table-header {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ticket-toolbar,
+.asset-toolbar {
+    display: flex;
+    min-width: 0;
+    width: auto;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.ticket-toolbar {
+    flex-wrap: wrap;
+}
+
+.asset-toolbar {
+    flex-wrap: wrap;
+}
+
+.ticket-toolbar .form-select,
+.asset-toolbar .form-select {
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+.ticket-filter-priority {
+    width: auto;
+    min-width: 12rem;
+}
+
+.ticket-filter-status {
+    width: auto;
+    min-width: 9.5rem;
+}
+
+.ticket-toolbar .ticket-search {
+    width: 270px;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 270px;
+}
+
+.asset-filter-type {
+    width: auto;
+    min-width: 11.5rem;
+}
+
+.asset-filter-status {
+    width: auto;
+    min-width: 10.5rem;
+}
+
+.asset-toolbar .asset-search {
+    width: 270px;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 270px;
+}
+
+/* Botones de encabezado para ordenar tablas con teclado o mouse. */
+.table-sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    padding: 0;
+    text-align: left;
+    text-transform: inherit;
+}
+
+.table-sort-button:hover,
+.table-sort-button:focus-visible {
+    color: var(--espe-green);
+}
+
+.sort-indicator {
+    min-width: 0.9rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.ticket-assignee-select,
+.ticket-status-select {
+    min-width: 8.75rem;
+    max-width: 12rem;
+}
+
+.user-search {
+    width: min(100%, 20rem);
+}
+
 .table-responsive {
     min-height: 150px;
 }
@@ -503,7 +611,7 @@ textarea.form-control {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--espe-green-hover);
-    box-shadow: 0 0 0 0.2rem rgba(0, 139, 69, 0.13);
+    box-shadow: 0 0 0 0.2rem rgba(46, 86, 72, 0.18);
 }
 
 .helper-text {
@@ -531,6 +639,86 @@ textarea.form-control {
 .asset-summary strong,
 .asset-summary span {
     display: block;
+}
+
+/* Historiales compactos con desplazamiento y comentarios legibles. */
+.ticket-history-panel {
+    max-height: 17rem;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    padding: 0.75rem;
+}
+
+.ticket-history-panel[hidden] {
+    display: none;
+}
+
+.ticket-history-heading {
+    margin-bottom: 0.6rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.ticket-history-item {
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: #ffffff;
+    margin-top: 0.55rem;
+    padding: 0.65rem 0.7rem;
+}
+
+.ticket-history-item:first-of-type {
+    margin-top: 0;
+}
+
+.ticket-history-item-title,
+.ticket-history-item-meta,
+.ticket-history-description {
+    display: block;
+}
+
+.ticket-history-item-meta,
+.ticket-history-description,
+.ticket-history-empty,
+.ticket-history-no-comments {
+    color: var(--muted);
+    font-size: 0.76rem;
+}
+
+.ticket-history-item-meta,
+.ticket-history-description {
+    margin-top: 0.2rem;
+}
+
+.ticket-history-description {
+    white-space: pre-wrap;
+}
+
+.ticket-history-comments {
+    border-top: 1px solid #edf1f5;
+    margin-top: 0.55rem;
+    padding-top: 0.45rem;
+}
+
+.ticket-history-comment {
+    border-left: 2px solid #b7dfc3;
+    margin-top: 0.45rem;
+    padding-left: 0.55rem;
+}
+
+.ticket-history-comment-meta {
+    display: block;
+    color: var(--muted);
+    font-size: 0.7rem;
+}
+
+.ticket-history-comment-message {
+    margin: 0.12rem 0 0;
+    font-size: 0.76rem;
+    white-space: pre-wrap;
 }
 
 .asset-summary span {
@@ -615,7 +803,7 @@ textarea.form-control {
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    background: linear-gradient(145deg, #004d29, #006837 58%, #008b45);
+    background: linear-gradient(145deg, #1b2622, #234237 58%, #2e5648);
     color: #ffffff;
     padding: clamp(2rem, 6vw, 5rem);
 }
@@ -705,7 +893,7 @@ textarea.form-control {
 .scanner-page {
     min-height: 100vh;
     background:
-        radial-gradient(circle at top right, rgba(0, 104, 55, 0.08), transparent 24rem),
+        radial-gradient(circle at top right, rgba(25, 135, 84, 0.08), transparent 24rem),
         var(--page-bg);
     padding: 1rem;
 }
@@ -722,6 +910,21 @@ textarea.form-control {
     gap: 1rem;
     margin-bottom: 1rem;
     padding: 0.5rem 0.2rem;
+}
+
+/* El encabezado móvil usa fondo claro; sus textos de marca deben seguir legibles. */
+.scanner-topbar .sidebar-brand,
+.scanner-topbar .brand-copy strong {
+    color: #004d29;
+}
+
+.scanner-topbar .brand-copy small {
+    color: #64748b;
+}
+
+.scanner-topbar .brand-mark {
+    border-color: #b7dfc3;
+    color: #006837;
 }
 
 .scanner-card {
@@ -864,8 +1067,28 @@ textarea.form-control {
         padding-right: 0.65rem;
         padding-left: 0.65rem;
     }
-}
 
+    .ticket-toolbar,
+    .asset-toolbar {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .ticket-toolbar .form-select,
+    .asset-toolbar .form-select {
+        flex: 0 1 auto;
+        width: auto;
+    }
+
+    .ticket-toolbar .ticket-search,
+    .asset-toolbar .asset-search {
+        min-width: 0;
+        flex: 0 1 270px;
+        width: 270px;
+        max-width: 100%;
+    }
+}
+/*
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -874,5 +1097,112 @@ textarea.form-control {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}*/
+
+/* En pantallas grandes la navegación queda como rail y crece al pasar el cursor. */
+@media (min-width: 992px) {
+    .sidebar {
+        width: 76px;
+        overflow-x: hidden;
+        padding: 1.25rem 1.125rem;
+        transition:
+            width 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+            box-shadow 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .sidebar:hover,
+    .sidebar:has(:focus-visible) {
+        width: 250px;
+        box-shadow: 14px 0 34px rgba(0, 35, 18, 0.24);
+    }
+
+    .sidebar-brand {
+        justify-content: flex-start;
+        gap: 0.85rem;
+        margin: 0 0 1.75rem;
+        padding: 0.35rem 0;
+    }
+
+    .sidebar-section-label {
+        height: 1.25rem;
+        margin: 0.8rem 0.35rem 0.45rem;
+        opacity: 0;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.65s ease;
+    }
+
+    .sidebar:hover .sidebar-section-label,
+    .sidebar:has(:focus-visible) .sidebar-section-label {
+        opacity: 1;
+    }
+
+    .sidebar-nav a {
+        justify-content: flex-start;
+        gap: 0.95rem;
+        padding: 0.65rem 0.625rem;
+        white-space: nowrap;
+        transition:
+            background-color 0.25s ease,
+            color 0.25s ease;
+    }
+
+    .sidebar-nav a i {
+        flex: 0 0 1.25rem;
+        width: 1.25rem;
+        text-align: center;
+    }
+
+    .sidebar .brand-copy,
+    .sidebar .sidebar-nav a > span,
+    .sidebar .sidebar-logout > span,
+    .sidebar .sidebar-user-name,
+    .sidebar .sidebar-user-role {
+        opacity: 0;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.65s ease;
+    }
+
+    .sidebar:hover .brand-copy,
+    .sidebar:has(:focus-visible) .brand-copy,
+    .sidebar:hover .sidebar-nav a > span,
+    .sidebar:has(:focus-visible) .sidebar-nav a > span,
+    .sidebar:hover .sidebar-logout > span,
+    .sidebar:has(:focus-visible) .sidebar-logout > span,
+    .sidebar:hover .sidebar-user-name,
+    .sidebar:has(:focus-visible) .sidebar-user-name,
+    .sidebar:hover .sidebar-user-role,
+    .sidebar:has(:focus-visible) .sidebar-user-role {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .sidebar-footer {
+        padding: 1rem 0 0.1rem;
+        overflow: hidden;
+    }
+
+    .sidebar-logout {
+        display: flex;
+        min-height: 2.5rem;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.95rem;
+        padding: 0.55rem 0.625rem;
+        white-space: nowrap;
+        transition: background-color 0.25s ease;
+    }
+
+    .sidebar-logout .me-2 {
+        flex: 0 0 1.25rem;
+        width: 1.25rem;
+        margin-right: 0 !important;
+        text-align: center;
+    }
+
+    .app-main {
+        margin-left: 76px;
     }
 }

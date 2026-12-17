@@ -5,18 +5,22 @@
     const state = {
         tickets: [],
         assets: [],
+        technicians: [],
         selectedTicketId: null,
         ticketModal: null,
         commentsModal: null,
         qrModal: null,
         scanner: null,
-        searchTimer: null,
+        returnToCreateModal: false,
+        assetHistoryRequest: 0,
+        sortField: null,
+        sortDirection: 1,
     };
 
     const STATUS_TRANSITIONS = {
         "Abierto": ["En Proceso"],
-        "En Proceso": ["Abierto", "Resuelto"],
-        "Resuelto": ["En Proceso", "Cerrado"],
+        "En Proceso": ["Resuelto"],
+        "Resuelto": ["Cerrado"],
         "Cerrado": [],
     };
 
@@ -40,7 +44,6 @@
         // Mantiene disponible el activo leído aunque no esté en la primera página del inventario.
         if (
             selectedAsset
-            && selectedAsset.estado !== "De Baja"
             && !state.assets.some((asset) => asset.codigo_activo === selectedAsset.codigo_activo)
         ) {
             state.assets.unshift(selectedAsset);
@@ -52,40 +55,51 @@
         addSelectOption(select, "", "Selecciona el activo relacionado");
 
         state.assets.forEach((asset) => {
-            addSelectOption(
+            const option = addSelectOption(
                 select,
                 asset.codigo_activo,
-                `${asset.codigo_activo} · ${asset.nombre}`,
+                `${asset.codigo_activo} · ${asset.nombre}${asset.estado === "De Baja" ? " · De baja" : ""}`,
                 asset.codigo_activo === previousCode
             );
+
+            // Un activo dado de baja puede mostrarse seleccionado al escanearlo,
+            // pero no queda disponible para una selección manual posterior.
+            option.disabled = asset.estado === "De Baja";
         });
     }
 
-    /** Carga técnicos desde el endpoint administrativo o asigna al técnico en sesión. */
+    /** Carga el catálogo de técnicos solo para el rol Admin. */
     async function loadAssignees() {
         const select = document.getElementById("ticket-assignee");
         select.replaceChildren();
         addSelectOption(select, "", "Sin asignar");
 
-        if (window.currentUser.rol === "Tecnico") {
-            addSelectOption(
-                select,
-                window.currentUser.id,
-                `${window.currentUser.nombre} (yo)`,
-                true
-            );
+        if (window.currentUser.rol !== "Admin") {
             return;
         }
 
         try {
-            const payload = await window.apiRequest("usuarios.php", {
+            const firstPage = await window.apiRequest("usuarios.php", {
                 params: { page: 1, limit: 100 },
             });
-            (payload.data || [])
-                .filter((user) => user.rol === "Tecnico")
-                .forEach((user) => addSelectOption(select, user._id, user.nombre));
+            const totalPages = Math.ceil((firstPage.paginacion?.total || 0) / 100);
+            const remainingPages = await Promise.all(
+                Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => (
+                    window.apiRequest("usuarios.php", {
+                        params: { page: index + 2, limit: 100 },
+                    })
+                ))
+            );
+            const users = [
+                ...(firstPage.data || []),
+                ...remainingPages.flatMap((page) => page.data || []),
+            ];
+            state.technicians = users.filter((user) => user.rol === "Tecnico");
+            state.technicians.forEach((user) => {
+                addSelectOption(select, user._id, user.nombre);
+            });
         } catch (error) {
-            // La creación de tickets sigue disponible aunque no se pueda listar técnicos.
+            // La lista de tickets sigue disponible aunque no se pueda cargar el catálogo.
             window.showAlert(`No se pudieron cargar técnicos: ${error.message}`, "warning");
         }
     }
@@ -132,11 +146,115 @@
         (STATUS_TRANSITIONS[ticket.estado] || []).forEach((status) => {
             addSelectOption(select, status, status);
         });
-        select.disabled = (STATUS_TRANSITIONS[ticket.estado] || []).length === 0;
         return select;
     }
 
-    /** Construye una fila de ticket con los badges de prioridad, estado y semáforo SLA. */
+    /** Crea el selector de asignación que solo ve el administrador. */
+    function createTechnicianSelect(ticket) {
+        const select = document.createElement("select");
+        select.className = "form-select form-select-sm ticket-assignee-select";
+        select.dataset.ticketId = ticket._id;
+        select.dataset.action = "assign-technician";
+        select.setAttribute("aria-label", `Técnico asignado a ${ticket.codigo_ticket}`);
+
+        const currentTechnician = ticket.tecnico_asignado || null;
+        addSelectOption(select, "", "Sin asignar", currentTechnician === null);
+
+        if (
+            currentTechnician
+            && !state.technicians.some((technician) => technician._id === currentTechnician.id)
+        ) {
+            addSelectOption(select, currentTechnician.id, currentTechnician.nombre, true);
+        }
+
+        state.technicians.forEach((technician) => {
+            addSelectOption(
+                select,
+                technician._id,
+                technician.nombre,
+                technician._id === currentTechnician?.id
+            );
+        });
+
+        return select;
+    }
+
+    /** Devuelve una copia ordenada localmente con la jerarquía propia de cada columna. */
+    function sortedTickets(tickets) {
+        if (!state.sortField) {
+            return [...tickets];
+        }
+
+        // Define las jerarquías de prioridad, estado y semáforo en orden ascendente.
+        const priorityOrder = { Critica: 0, Alta: 1, Media: 2, Baja: 3 };
+        const statusOrder = { Abierto: 0, "En Proceso": 1, Resuelto: 2, Cerrado: 3 };
+        const slaOrder = {
+            "SLA vencido": 0,
+            "SLA incumplido": 0,
+            "SLA próximo": 1,
+            "SLA en tiempo": 2,
+            "SLA cumplido": 3,
+        };
+        const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true });
+
+        return [...tickets].sort((left, right) => {
+            let comparison = 0;
+
+            if (state.sortField === "prioridad") {
+                comparison = (priorityOrder[left.prioridad] ?? 99) - (priorityOrder[right.prioridad] ?? 99);
+            } else if (state.sortField === "creado") {
+                comparison = new Date(left.fecha_creacion).getTime() - new Date(right.fecha_creacion).getTime();
+            } else if (state.sortField === "activo") {
+                comparison = collator.compare(left.nombre_activo || left.codigo_activo, right.nombre_activo || right.codigo_activo);
+            } else if (state.sortField === "tecnico") {
+                comparison = collator.compare(
+                    left.tecnico_asignado?.nombre || "Sin asignar",
+                    right.tecnico_asignado?.nombre || "Sin asignar"
+                );
+            } else if (state.sortField === "estado") {
+                comparison = (statusOrder[left.estado] ?? 99) - (statusOrder[right.estado] ?? 99);
+            } else if (state.sortField === "sla") {
+                const leftSla = window.semaforoSla(left).label;
+                const rightSla = window.semaforoSla(right).label;
+                comparison = (slaOrder[leftSla] ?? 99) - (slaOrder[rightSla] ?? 99);
+            } else if (state.sortField === "incidencia") {
+                comparison = collator.compare(left.titulo || "", right.titulo || "");
+            } else {
+                comparison = new Date(left.fecha_creacion).getTime() - new Date(right.fecha_creacion).getTime();
+            }
+
+            return comparison * state.sortDirection;
+        });
+    }
+
+    /** Actualiza flechas y estado accesible de los encabezados ordenables. */
+    function updateSortIndicators() {
+        document.querySelectorAll("[data-sort]").forEach((button) => {
+            const heading = button.closest("th");
+            const indicator = button.querySelector(".sort-indicator");
+            const isActive = button.dataset.sort === state.sortField;
+
+            heading.setAttribute(
+                "aria-sort",
+                isActive ? (state.sortDirection === 1 ? "ascending" : "descending") : "none"
+            );
+            indicator.textContent = isActive ? (state.sortDirection === 1 ? "▲" : "▼") : "↕";
+        });
+    }
+
+    /** Ordena por una columna y alterna ascendente/descendente al repetir el clic. */
+    function toggleSort(field) {
+        if (state.sortField === field) {
+            state.sortDirection *= -1;
+        } else {
+            state.sortField = field;
+            state.sortDirection = 1;
+        }
+
+        renderTickets(state.tickets);
+    }
+
+    /** Construye una fila de ticket con el activo, técnico, SLA y acciones. */
     function createTicketRow(ticket) {
         const row = document.createElement("tr");
         window.appendCell(row, ticket.codigo_ticket, "font-monospace text-nowrap");
@@ -147,7 +265,23 @@
         description.className = "d-block small text-muted-custom text-truncate ticket-description-cell";
         description.textContent = ticket.descripcion;
         titleCell.append(title, description);
-        window.appendCell(row, ticket.codigo_activo);
+        const assetCell = document.createElement("td");
+        const assetName = document.createElement("strong");
+        assetName.className = "d-block";
+        assetName.textContent = ticket.nombre_activo || "Activo no encontrado";
+        const assetCode = document.createElement("span");
+        assetCode.className = "small text-muted-custom font-monospace";
+        assetCode.textContent = ticket.codigo_activo;
+        assetCell.append(assetName, assetCode);
+        row.append(assetCell);
+
+        const technicianCell = document.createElement("td");
+        if (window.currentUser?.rol === "Admin") {
+            technicianCell.append(createTechnicianSelect(ticket));
+        } else {
+            technicianCell.textContent = ticket.tecnico_asignado?.nombre || "Sin asignar";
+        }
+        row.append(technicianCell);
 
         const priorityCell = document.createElement("td");
         priorityCell.append(window.createBadge(ticket.prioridad, badgeClass(ticket.prioridad)));
@@ -167,13 +301,28 @@
         actionsCell.className = "text-end";
         const actions = document.createElement("div");
         actions.className = "d-inline-flex flex-wrap justify-content-end align-items-center gap-1";
-        actions.append(createActionButton("Comentarios", "bi-chat-left-text", "comments", ticket, "btn-outline-success"));
+        const commentCount = Array.isArray(ticket.comentarios) ? ticket.comentarios.length : 0;
+        const commentsButton = createActionButton(
+            `Comentarios (${commentCount})`,
+            "bi-chat-left-text",
+            "comments",
+            ticket,
+            "btn-outline-success"
+        );
+        const countBadge = document.createElement("span");
+        countBadge.className = "badge text-bg-light ms-1";
+        countBadge.textContent = String(commentCount);
+        commentsButton.append(countBadge);
+        actions.append(commentsButton);
 
         if (["Resuelto", "Cerrado"].includes(ticket.estado)) {
             actions.append(createActionButton("Descargar acta PDF", "bi-file-earmark-pdf", "pdf", ticket, "btn-outline-danger"));
         }
 
-        if (["Admin", "Tecnico"].includes(window.currentUser?.rol)) {
+        if (
+            ["Admin", "Tecnico"].includes(window.currentUser?.rol)
+            && ticket.estado !== "Cerrado"
+        ) {
             actions.append(createStatusSelect(ticket));
         }
 
@@ -186,65 +335,184 @@
         return row;
     }
 
-    /** Pinta tickets en orden ya definido por el servidor. */
-    function renderTickets(tickets) {
+    /** Filtra los tickets cargados sin nuevas solicitudes al servidor. */
+    function filterLoadedTickets() {
+        const searchTerm = document.getElementById("ticket-search").value.trim().toLocaleLowerCase("es");
+        const priorityFilter = document.getElementById("ticket-filter-priority").value;
+        const statusFilter = document.getElementById("ticket-filter-status").value;
+
+        return state.tickets.filter((ticket) => {
+            if (priorityFilter && ticket.prioridad !== priorityFilter) {
+                return false;
+            }
+
+            if (statusFilter && ticket.estado !== statusFilter) {
+                return false;
+            }
+
+            if (!searchTerm) {
+                return true;
+            }
+
+            const searchableValues = [
+                ticket.codigo_ticket,
+                ticket.codigo,
+                ticket.titulo,
+                ticket.descripcion,
+                ticket.codigo_activo,
+                ticket.activo_codigo,
+                ticket.nombre_activo,
+                ticket.activo_nombre,
+            ];
+
+            return searchableValues.some((value) => (
+                String(value || "").toLocaleLowerCase("es").includes(searchTerm)
+            ));
+        });
+    }
+
+    /** Pinta el resultado de filtros locales y ordenamiento en el navegador. */
+    function renderTickets() {
         const tbody = document.getElementById("tickets-table-body");
         tbody.replaceChildren();
+        updateSortIndicators();
+        const filteredTickets = filterLoadedTickets();
 
-        if (tickets.length === 0) {
-            window.renderTableMessage(tbody, 8, "No hay tickets que coincidan con los filtros.");
+        if (filteredTickets.length === 0) {
+            window.renderTableMessage(tbody, 9, "No hay tickets que coincidan con los filtros.");
             return;
         }
 
-        tickets.forEach((ticket) => tbody.append(createTicketRow(ticket)));
+        sortedTickets(filteredTickets).forEach((ticket) => tbody.append(createTicketRow(ticket)));
     }
 
-    /** Consulta al API usando filtros enviados a MongoDB, incluyendo el rol de sesión. */
+    /** Carga tickets paginados una vez; la búsqueda y los filtros se aplican localmente. */
     async function loadTickets() {
         const tbody = document.getElementById("tickets-table-body");
-        window.renderTableMessage(tbody, 8, "Cargando tickets…");
-        const params = {
-            page: 1,
-            limit: 100,
-            q: document.getElementById("ticket-search").value.trim(),
-            estado: document.getElementById("ticket-filter-status").value,
-            prioridad: document.getElementById("ticket-filter-priority").value,
-        };
+        window.renderTableMessage(tbody, 9, "Cargando tickets…");
 
         try {
-            const payload = await window.apiRequest("tickets.php", { params });
-            state.tickets = payload.data || [];
-            renderTickets(state.tickets);
+            const firstPage = await window.apiRequest("tickets.php", {
+                params: { page: 1, limit: 100 },
+            });
+            const allTickets = [...(firstPage.data || [])];
+            const totalTickets = Number(firstPage.paginacion?.total || allTickets.length);
+            const totalPages = Math.ceil(totalTickets / 100);
+
+            // Trae el resto de páginas para que los filtros locales cubran todo el inventario.
+            for (let page = 2; page <= totalPages; page += 1) {
+                const nextPage = await window.apiRequest("tickets.php", {
+                    params: { page, limit: 100 },
+                });
+                allTickets.push(...(nextPage.data || []));
+            }
+
+            state.tickets = allTickets;
+            renderTickets();
         } catch (error) {
-            window.renderTableMessage(tbody, 8, error.message);
+            window.renderTableMessage(tbody, 9, error.message);
             window.showAlert(error.message, "danger");
         }
     }
 
-    /** Resalta el activo escaneado y advierte si ya tiene tickets históricos. */
+    /** Renderiza el historial completo del activo con texto escapado por nodos DOM. */
+    function renderAssetHistory(assetData, targetId) {
+        const panel = document.getElementById(targetId);
+        const history = Array.isArray(assetData.historial) ? assetData.historial : [];
+        const total = Number(assetData.total_incidencias ?? history.length);
+        panel.replaceChildren();
+
+        const heading = document.createElement("div");
+        heading.className = "ticket-history-heading";
+        heading.textContent = `${total} incidencia${total === 1 ? "" : "s"} previa${total === 1 ? "" : "s"}`;
+        panel.append(heading);
+
+        if (history.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "ticket-history-empty mb-0";
+            empty.textContent = "No hay incidencias previas registradas para este equipo.";
+            panel.append(empty);
+            panel.hidden = false;
+            return;
+        }
+
+        history.forEach((ticket) => {
+            const item = document.createElement("article");
+            item.className = "ticket-history-item";
+
+            const title = document.createElement("strong");
+            title.className = "ticket-history-item-title";
+            title.textContent = `${ticket.codigo_ticket || ticket.codigo || "Ticket"} · ${ticket.estado || "Sin estado"} · ${ticket.prioridad || ""}`;
+
+            const meta = document.createElement("span");
+            meta.className = "ticket-history-item-meta";
+            meta.textContent = `${ticket.titulo || "Incidencia"} · ${window.formatDate(ticket.fecha_creacion)}`;
+
+            const description = document.createElement("p");
+            description.className = "ticket-history-description mb-0";
+            description.textContent = ticket.descripcion || "Sin descripción registrada.";
+            item.append(title, meta, description);
+
+            const comments = Array.isArray(ticket.comentarios) ? ticket.comentarios : [];
+            const commentList = document.createElement("div");
+            commentList.className = "ticket-history-comments";
+
+            if (comments.length === 0) {
+                const noComments = document.createElement("p");
+                noComments.className = "ticket-history-no-comments mb-0";
+                noComments.textContent = "Sin comentarios registrados.";
+                commentList.append(noComments);
+            } else {
+                comments.forEach((comment) => {
+                    const commentItem = document.createElement("div");
+                    commentItem.className = "ticket-history-comment";
+
+                    const commentMeta = document.createElement("span");
+                    commentMeta.className = "ticket-history-comment-meta";
+                    commentMeta.textContent = `${comment.autor || "Usuario"} · ${window.formatDate(comment.fecha)}`;
+
+                    const message = document.createElement("p");
+                    message.className = "ticket-history-comment-message";
+                    message.textContent = comment.mensaje || "";
+                    commentItem.append(commentMeta, message);
+                    commentList.append(commentItem);
+                });
+            }
+
+            item.append(commentList);
+            panel.append(item);
+        });
+
+        panel.hidden = false;
+    }
+
+    /** Muestra solo un aviso breve en la tarjeta de lectura rápida superior. */
+    function renderAssetHistoryBrief(assetData) {
+        const panel = document.getElementById("ticket-asset-history-alert");
+        const history = Array.isArray(assetData.historial) ? assetData.historial : [];
+        const total = Number(assetData.total_incidencias ?? history.length);
+        const alert = document.createElement("div");
+        const hasHistory = total > 0;
+
+        alert.className = `alert ${hasHistory ? "alert-warning" : "alert-success"} py-2 mb-0`;
+        alert.textContent = hasHistory
+            ? `Este equipo registra ${total} incidencia${total === 1 ? "" : "s"} previa${total === 1 ? "" : "s"}.`
+            : "Este equipo no tiene incidencias previas registradas.";
+        panel.replaceChildren(alert);
+        panel.hidden = false;
+    }
+
+    /** Resalta el activo escaneado y actualiza ambos paneles de historial. */
     function showScannedAsset(assetData) {
         const asset = assetData.activo;
         const summary = document.getElementById("ticket-asset-summary");
-        const historyAlert = document.getElementById("ticket-asset-history-alert");
         document.getElementById("ticket-asset-name").textContent = asset.nombre;
         document.getElementById("ticket-asset-detail").textContent = `${asset.codigo_activo} · ${asset.tipo} · ${asset.ubicacion}`;
         summary.hidden = false;
-        historyAlert.replaceChildren();
         document.getElementById("hid-qr-input").value = asset.codigo_activo;
         document.getElementById("ticket-asset").value = asset.codigo_activo;
-
-        const count = Number(assetData.total_incidencias || 0);
-        if (count > 0) {
-            const alert = document.createElement("div");
-            alert.className = "alert alert-warning py-2 mb-0";
-            alert.textContent = `Este equipo registra ${count} incidencia${count === 1 ? "" : "s"} previa${count === 1 ? "" : "s"}. El historial está disponible en los tickets.`;
-            historyAlert.append(alert);
-        } else {
-            const alert = document.createElement("div");
-            alert.className = "alert alert-success py-2 mb-0";
-            alert.textContent = "No hay incidencias previas registradas para este equipo.";
-            historyAlert.append(alert);
-        }
+        renderAssetHistoryBrief(assetData);
+        renderAssetHistory(assetData, "ticket-modal-asset-history");
     }
 
     /** Convierte una lectura de cámara o escáner HID en una consulta del activo. */
@@ -258,10 +526,39 @@
         try {
             const payload = await window.apiRequest("activos.php", { params: { codigo: code } });
             showScannedAsset(payload.data);
-            await loadAssets(code, assetData.activo);
+            await loadAssets(code, payload.data.activo);
             window.showAlert(`Equipo ${code} seleccionado para la nueva incidencia.`, "success");
         } catch (error) {
             window.showAlert(error.message, error.status === 404 ? "warning" : "danger");
+        }
+    }
+
+    /** Consulta el historial cuando el usuario selecciona el equipo manualmente. */
+    async function loadSelectedAssetHistory() {
+        const code = document.getElementById("ticket-asset").value;
+        const panel = document.getElementById("ticket-modal-asset-history");
+        state.assetHistoryRequest += 1;
+        const requestId = state.assetHistoryRequest;
+
+        if (!code) {
+            panel.replaceChildren();
+            panel.hidden = true;
+            return;
+        }
+
+        try {
+            const payload = await window.apiRequest("activos.php", { params: { codigo: code } });
+
+            // Ignora respuestas antiguas si el usuario cambió de equipo mientras esperaba.
+            if (requestId === state.assetHistoryRequest) {
+                renderAssetHistory(payload.data, "ticket-modal-asset-history");
+            }
+        } catch (error) {
+            if (requestId === state.assetHistoryRequest) {
+                panel.replaceChildren();
+                panel.hidden = true;
+                window.showAlert(error.message, error.status === 404 ? "warning" : "danger");
+            }
         }
     }
 
@@ -298,9 +595,21 @@
                 { facingMode: "environment" },
                 { fps: 10, qrbox: { width: 240, height: 240 } },
                 async (decodedText) => {
+                    const returnToCreateModal = state.returnToCreateModal;
                     await stopCameraScanner();
                     state.qrModal.hide();
                     await lookupScannedCode(decodedText);
+
+                    // El lector se abrió sin el disparador automático de Bootstrap,
+                    // por lo que el formulario conserva sus campos mientras se consulta el QR.
+                    if (
+                        returnToCreateModal
+                        && !document.getElementById("ticket-create-modal").classList.contains("show")
+                    ) {
+                        state.ticketModal.show();
+                    }
+
+                    state.returnToCreateModal = false;
                 },
                 () => { }
             );
@@ -328,7 +637,7 @@
             prioridad: document.getElementById("ticket-priority").value,
         };
         const assigneeId = document.getElementById("ticket-assignee").value;
-        if (["Admin", "Tecnico"].includes(window.currentUser.rol) && assigneeId) {
+        if (window.currentUser.rol === "Admin" && assigneeId) {
             body.tecnico_asignado_id = assigneeId;
         }
 
@@ -419,14 +728,20 @@
 
         button.disabled = true;
         try {
-            await window.apiRequest("tickets.php", {
+            const payload = await window.apiRequest("tickets.php", {
                 method: "POST",
                 params: { id: state.selectedTicketId },
                 body: { mensaje: message },
             });
             form.reset();
             form.classList.remove("was-validated");
-            await openComments(state.selectedTicketId);
+            renderComments(payload.data);
+
+            const localTicket = state.tickets.find((ticket) => ticket._id === state.selectedTicketId);
+            if (localTicket) {
+                localTicket.comentarios = payload.data.comentarios || [];
+            }
+            renderTickets(state.tickets);
             await loadTickets();
             window.showAlert("Comentario agregado al historial.", "success");
         } catch (error) {
@@ -449,6 +764,22 @@
                 body: { estado: status },
             });
             window.showAlert(result.mensaje || "Estado actualizado.", "success");
+            await loadTickets();
+        } catch (error) {
+            window.showAlert(error.message, error.status === 409 ? "warning" : "danger");
+            await loadTickets();
+        }
+    }
+
+    /** Asigna o quita el técnico; el endpoint valida rol, ObjectId y rol Tecnico. */
+    async function changeTicketAssignee(ticketId, technicianId) {
+        try {
+            const result = await window.apiRequest("tickets.php", {
+                method: "PUT",
+                params: { id: ticketId },
+                body: { tecnico_asignado_id: technicianId || null },
+            });
+            window.showAlert(result.mensaje || "Técnico asignado correctamente.", "success");
             await loadTickets();
         } catch (error) {
             window.showAlert(error.message, error.status === 409 ? "warning" : "danger");
@@ -506,7 +837,11 @@
         tbody.addEventListener("change", (event) => {
             const select = event.target.closest("select[data-ticket-id]");
             if (select) {
-                changeTicketStatus(select.dataset.ticketId, select.value);
+                if (select.dataset.action === "assign-technician") {
+                    changeTicketAssignee(select.dataset.ticketId, select.value);
+                } else {
+                    changeTicketStatus(select.dataset.ticketId, select.value);
+                }
             }
         });
     }
@@ -537,14 +872,26 @@
         state.qrModal = window.bootstrap.Modal.getOrCreateInstance(document.getElementById("ticket-qr-modal"));
         document.getElementById("ticket-create-form").addEventListener("submit", submitTicket);
         document.getElementById("ticket-comment-form").addEventListener("submit", submitComment);
-        document.getElementById("ticket-qr-modal").addEventListener("shown.bs.modal", startCameraScanner);
-        document.getElementById("ticket-qr-modal").addEventListener("hidden.bs.modal", stopCameraScanner);
-        document.getElementById("ticket-filter-status").addEventListener("change", loadTickets);
-        document.getElementById("ticket-filter-priority").addEventListener("change", loadTickets);
-        document.getElementById("ticket-search").addEventListener("input", () => {
-            window.clearTimeout(state.searchTimer);
-            state.searchTimer = window.setTimeout(loadTickets, 250);
+        document.getElementById("ticket-create-qr-button").addEventListener("click", () => {
+            // Abrir el sublector por API evita que Bootstrap cierre el modal padre.
+            state.returnToCreateModal = true;
+            state.qrModal.show();
         });
+        document.getElementById("ticket-quick-qr-button").addEventListener("click", () => {
+            state.returnToCreateModal = false;
+        });
+        document.getElementById("ticket-qr-modal").addEventListener("shown.bs.modal", startCameraScanner);
+        document.getElementById("ticket-qr-modal").addEventListener("hidden.bs.modal", () => {
+            state.returnToCreateModal = false;
+            stopCameraScanner();
+        });
+        document.getElementById("ticket-asset").addEventListener("change", loadSelectedAssetHistory);
+        document.getElementById("ticket-filter-status").addEventListener("change", renderTickets);
+        document.getElementById("ticket-filter-priority").addEventListener("change", renderTickets);
+        document.querySelectorAll("[data-sort]").forEach((button) => {
+            button.addEventListener("click", () => toggleSort(button.dataset.sort));
+        });
+        document.getElementById("ticket-search").addEventListener("input", renderTickets);
         bindTicketTable();
         bindHidScanner();
 

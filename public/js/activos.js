@@ -9,6 +9,8 @@
         assets: [],
         types: [],
         searchTimer: null,
+        sortField: null,
+        sortDirection: 1,
     };
 
     /** Añade una opción de forma segura, sin interpretar contenido como HTML. */
@@ -58,6 +60,65 @@
         return "badge-sla-red";
     }
 
+    /** Ordena en el navegador con una jerarquía operativa para el estado del equipo. */
+    function sortedAssets(assets) {
+        if (!state.sortField) {
+            return [...assets];
+        }
+
+        const statusOrder = {
+            Operativo: 0,
+            "En Mantenimiento": 1,
+            "De Baja": 2,
+        };
+        const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true });
+        const fieldNames = {
+            codigo: "codigo_activo",
+            nombre: "nombre",
+            tipo: "tipo",
+            ubicacion: "ubicacion",
+            estado: "estado",
+        };
+
+        return [...assets].sort((left, right) => {
+            const property = fieldNames[state.sortField];
+            const leftValue = left[property] || "";
+            const rightValue = right[property] || "";
+            const comparison = state.sortField === "estado"
+                ? statusOrder[leftValue] - statusOrder[rightValue]
+                : collator.compare(String(leftValue), String(rightValue));
+
+            return comparison * state.sortDirection;
+        });
+    }
+
+    /** Muestra flecha ascendente o descendente en la columna seleccionada. */
+    function updateSortIndicators() {
+        document.querySelectorAll("[data-sort]").forEach((button) => {
+            const heading = button.closest("th");
+            const indicator = button.querySelector(".sort-indicator");
+            const isActive = button.dataset.sort === state.sortField;
+
+            heading.setAttribute(
+                "aria-sort",
+                isActive ? (state.sortDirection === 1 ? "ascending" : "descending") : "none"
+            );
+            indicator.textContent = isActive ? (state.sortDirection === 1 ? "▲" : "▼") : "↕";
+        });
+    }
+
+    /** Alterna la dirección del ordenamiento cuando se vuelve a pulsar el mismo encabezado. */
+    function toggleSort(field) {
+        if (state.sortField === field) {
+            state.sortDirection *= -1;
+        } else {
+            state.sortField = field;
+            state.sortDirection = 1;
+        }
+
+        renderAssets(state.assets);
+    }
+
     /** Construye los botones de acciones disponibles según el rol del usuario. */
     function createActionButton(label, icon, action, asset, className = "btn-outline-secondary") {
         const button = document.createElement("button");
@@ -79,13 +140,14 @@
     function renderAssets(assets) {
         const tbody = document.getElementById("assets-table-body");
         tbody.replaceChildren();
+        updateSortIndicators();
 
         if (assets.length === 0) {
             window.renderTableMessage(tbody, 7, "No se encontraron activos con esos filtros.");
             return;
         }
 
-        assets.forEach((asset) => {
+        sortedAssets(assets).forEach((asset) => {
             const row = document.createElement("tr");
             window.appendCell(row, asset.codigo_activo, "font-monospace text-nowrap");
             window.appendCell(row, asset.nombre);
@@ -404,6 +466,9 @@
         document.getElementById("print-qr-button").addEventListener("click", printQrLabel);
         document.getElementById("asset-filter-type").addEventListener("change", loadAssets);
         document.getElementById("asset-filter-status").addEventListener("change", loadAssets);
+        document.querySelectorAll("[data-sort]").forEach((button) => {
+            button.addEventListener("click", () => toggleSort(button.dataset.sort));
+        });
         document.getElementById("asset-search").addEventListener("input", () => {
             window.clearTimeout(state.searchTimer);
             state.searchTimer = window.setTimeout(loadAssets, 250);

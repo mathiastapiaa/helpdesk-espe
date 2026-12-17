@@ -156,8 +156,8 @@ function assertTicketTransition(string $current, string $next): void
 
     $transitions = [
         'Abierto' => ['En Proceso'],
-        'En Proceso' => ['Abierto', 'Resuelto'],
-        'Resuelto' => ['En Proceso', 'Cerrado'],
+        'En Proceso' => ['Resuelto'],
+        'Resuelto' => ['Cerrado'],
         'Cerrado' => [],
     ];
 
@@ -238,37 +238,114 @@ try {
                 jsonResponse(403, ['error' => 'Solo un administrador o técnico puede filtrar por técnico asignado.']);
             }
 
-            if (!preg_match('/^[a-f0-9]{24}$/i', $technicianId)) {
+            if ($technicianId === 'sin_asignar') {
+                // La igualdad null también encuentra documentos sin la ruta anidada.
+                $filter['tecnico_asignado.id'] = null;
+            } elseif (!preg_match('/^[a-f0-9]{24}$/i', $technicianId)) {
                 jsonResponse(400, ['error' => 'tecnico_id debe ser un ObjectId válido.']);
+            } else {
+                $filter['tecnico_asignado.id'] = strtolower($technicianId);
             }
-
-            $filter['tecnico_asignado.id'] = strtolower($technicianId);
         }
 
-        $search = optionalQueryText('q', 120) ?? '';
+        $search = optionalQueryText('q', 120);
 
-        if ($search !== '') {
-            $safeSearch = preg_quote($search, '/');
-            $filter['$or'] = [
-                ['codigo_ticket' => ['$regex' => $safeSearch, '$options' => 'i']],
-                ['titulo' => ['$regex' => $safeSearch, '$options' => 'i']],
-                ['descripcion' => ['$regex' => $safeSearch, '$options' => 'i']],
-            ];
+        if ($search === null || $search === '') {
+            $search = optionalQueryText('buscar', 120) ?? '';
         }
 
         $page = queryInteger('page', 1, 1, 100000);
         $limit = queryInteger('limit', 50, 1, 100);
-        $total = $tickets->countDocuments($filter);
-        $documents = $tickets->find($filter, [
-            'sort' => ['fecha_creacion' => -1],
-            'skip' => ($page - 1) * $limit,
-            'limit' => $limit,
-        ]);
+
+        if ($search !== '') {
+            // El lookup permite buscar por nombre del activo sin descargar tickets a PHP.
+            $safeSearch = preg_quote($search, '/');
+            $pipeline = [];
+
+            // Evita serializar un filtro vacío como arreglo BSON dentro de $match.
+            if ($filter !== []) {
+                $pipeline[] = ['$match' => (object) $filter];
+            }
+
+            $pipeline[] = [
+                '$lookup' => [
+                    'from' => 'activos',
+                    'localField' => 'codigo_activo',
+                    'foreignField' => 'codigo_activo',
+                    'as' => 'activo_busqueda',
+                ],
+            ];
+
+            // Busca tanto los nombres canónicos como los alias usados por clientes externos.
+            $pipeline[] = [
+                '$match' => [
+                    '$or' => [
+                        ['codigo_ticket' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['codigo' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['titulo' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['descripcion' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['codigo_activo' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['activo_codigo' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['activo_nombre' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['activo_busqueda.codigo_activo' => ['$regex' => $safeSearch, '$options' => 'i']],
+                        ['activo_busqueda.nombre' => ['$regex' => $safeSearch, '$options' => 'i']],
+                    ],
+                ],
+            ];
+
+            $pipeline[] = [
+                '$facet' => [
+                    'data' => [
+                        ['$sort' => ['fecha_creacion' => -1]],
+                        ['$skip' => ($page - 1) * $limit],
+                        ['$limit' => $limit],
+                        ['$project' => ['activo_busqueda' => 0]],
+                    ],
+                    'total' => [
+                        ['$count' => 'total'],
+                    ],
+                ],
+            ];
+
+            $aggregateResults = iterator_to_array($tickets->aggregate($pipeline), false);
+            $searchResult = $aggregateResults[0] ?? [];
+            $documents = $searchResult['data'] ?? [];
+            $total = (int) ($searchResult['total'][0]['total'] ?? 0);
+        } else {
+            $total = $tickets->countDocuments($filter);
+            $documents = $tickets->find($filter, [
+                'sort' => ['fecha_creacion' => -1],
+                'skip' => ($page - 1) * $limit,
+                'limit' => $limit,
+            ]);
+        }
+
         $items = [];
+        $assetCodes = [];
 
         foreach ($documents as $document) {
-            $items[] = publicDocument($document);
+            $ticketData = publicDocument($document);
+            $items[] = $ticketData;
+            $assetCodes[$ticketData['codigo_activo']] = true;
         }
+
+        // Consulta todos los nombres de activo de la página en una sola operación.
+        $assetNames = [];
+        if ($assetCodes !== []) {
+            $assetDocuments = mongoCollection('activos')->find(
+                ['codigo_activo' => ['$in' => array_keys($assetCodes)]],
+                ['projection' => ['codigo_activo' => 1, 'nombre' => 1]]
+            );
+
+            foreach ($assetDocuments as $assetDocument) {
+                $assetNames[(string) $assetDocument['codigo_activo']] = (string) $assetDocument['nombre'];
+            }
+        }
+
+        foreach ($items as &$ticketData) {
+            $ticketData['nombre_activo'] = $assetNames[$ticketData['codigo_activo']] ?? 'Activo no encontrado';
+        }
+        unset($ticketData);
 
         jsonResponse(200, [
             'data' => $items,
@@ -329,8 +406,8 @@ try {
         $assignee = null;
 
         if (array_key_exists('tecnico_asignado_id', $body)) {
-            if ($actor['rol'] === 'Usuario') {
-                jsonResponse(403, ['error' => 'Un usuario final no puede asignar técnicos al ticket.']);
+            if ($actor['rol'] !== 'Admin') {
+                jsonResponse(403, ['error' => 'Solo un administrador puede asignar técnicos al crear un ticket.']);
             }
 
             $assignee = ticketTechnician($body['tecnico_asignado_id']);
@@ -401,6 +478,10 @@ try {
 
         $isEndUser = $actor['rol'] === 'Usuario';
 
+        if (array_key_exists('tecnico_asignado_id', $body) && $actor['rol'] !== 'Admin') {
+            jsonResponse(403, ['error' => 'Solo un administrador puede asignar o reasignar técnicos.']);
+        }
+
         if ($isEndUser) {
             if (!userOwnsTicket($actor, $ticket) || $ticket['estado'] !== 'Abierto') {
                 jsonResponse(403, ['error' => 'Solo puedes editar tu ticket mientras permanezca Abierto.']);
@@ -437,7 +518,7 @@ try {
             }
         }
 
-        if (!$isEndUser && array_key_exists('tecnico_asignado_id', $body)) {
+        if ($actor['rol'] === 'Admin' && array_key_exists('tecnico_asignado_id', $body)) {
             $assignee = ticketTechnician($body['tecnico_asignado_id']);
             $previousAssignee = $ticket['tecnico_asignado']['nombre'] ?? 'Sin asignar';
             $nextAssignee = $assignee['nombre'] ?? 'Sin asignar';

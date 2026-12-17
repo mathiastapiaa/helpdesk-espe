@@ -20,15 +20,16 @@
         </a>
         <p class="sidebar-section-label">Gestión</p>
         <nav class="sidebar-nav">
-            <a href="dashboard.html" data-roles="Admin,Tecnico"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Dashboard</a>
-            <a href="tickets.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Tickets</a>
-            <a href="activos.html" aria-current="page"><i class="bi bi-pc-display" aria-hidden="true"></i>Activos TI</a>
-            <a href="escaner.html"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>Escáner QR</a>
+            <a href="dashboard.html" data-roles="Admin,Tecnico"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+            <a href="tickets.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Tickets</span></a>
+            <a href="activos.html" aria-current="page"><i class="bi bi-pc-display" aria-hidden="true"></i><span>Activos TI</span></a>
+            <a href="usuarios.html" data-roles="Admin"><i class="bi bi-people" aria-hidden="true"></i><span>Usuarios</span></a>
+            <a href="escaner.html"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span>Escáner QR</span></a>
         </nav>
         <div class="sidebar-footer">
             <div class="sidebar-user-name" data-user-name>Usuario</div>
             <div class="sidebar-user-role" data-user-role>Rol</div>
-            <button class="sidebar-logout" type="button" data-action="logout"><i class="bi bi-box-arrow-left me-2" aria-hidden="true"></i>Cerrar sesión</button>
+            <button class="sidebar-logout" type="button" data-action="logout"><i class="bi bi-box-arrow-left me-2" aria-hidden="true"></i><span>Cerrar sesión</span></button>
         </div>
     </aside>
 
@@ -51,31 +52,31 @@
         </section>
 
         <section class="table-card">
-            <div class="table-card-header flex-wrap">
+            <div class="table-card-header asset-table-header flex-wrap">
                 <h2>Inventario registrado</h2>
-                <div class="d-flex flex-wrap gap-2">
-                    <input id="asset-search" class="form-control" type="search" maxlength="120" placeholder="Buscar código, nombre o serie" aria-label="Buscar activos">
-                    <select id="asset-filter-type" class="form-select" aria-label="Filtrar por tipo">
+                <div class="asset-toolbar">
+                    <select id="asset-filter-type" class="form-select asset-filter-type" aria-label="Filtrar por tipo">
                         <option value="">Todos los tipos</option>
                     </select>
-                    <select id="asset-filter-status" class="form-select" aria-label="Filtrar por estado">
+                    <select id="asset-filter-status" class="form-select asset-filter-status" aria-label="Filtrar por estado">
                         <option value="">Todos los estados</option>
                         <option value="Operativo">Operativo</option>
                         <option value="En Mantenimiento">En mantenimiento</option>
                         <option value="De Baja">De baja</option>
                     </select>
+                    <input id="asset-search" class="form-control asset-search" type="search" maxlength="120" placeholder="Buscar código, nombre o serie" aria-label="Buscar activos">
                 </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th scope="col">Código</th>
-                            <th scope="col">Activo</th>
-                            <th scope="col">Tipo</th>
+                            <th scope="col" aria-sort="none"><button class="table-sort-button" type="button" data-sort="codigo">Código <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+                            <th scope="col" aria-sort="none"><button class="table-sort-button" type="button" data-sort="nombre">Activo <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+                            <th scope="col" aria-sort="none"><button class="table-sort-button" type="button" data-sort="tipo">Tipo <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
                             <th scope="col">Serie</th>
-                            <th scope="col">Ubicación</th>
-                            <th scope="col">Estado</th>
+                            <th scope="col" aria-sort="none"><button class="table-sort-button" type="button" data-sort="ubicacion">Ubicación <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+                            <th scope="col" aria-sort="none"><button class="table-sort-button" type="button" data-sort="estado">Estado <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
                             <th scope="col" class="text-end">Acciones</th>
                         </tr>
                     </thead>

@@ -79,19 +79,23 @@ function assetWithHistory(object $asset): array
             'projection' => [
                 'codigo_ticket' => 1,
                 'titulo' => 1,
+                'descripcion' => 1,
                 'prioridad' => 1,
                 'estado' => 1,
                 'fecha_creacion' => 1,
                 'fecha_cierre' => 1,
+                'comentarios' => 1,
             ],
             'sort' => ['fecha_creacion' => -1],
-            'limit' => 100,
         ]
     );
     $tickets = [];
 
     foreach ($history as $ticket) {
-        $tickets[] = publicDocument($ticket);
+        $ticketData = publicDocument($ticket);
+        // Expone el nombre corto solicitado y conserva el campo canónico del modelo.
+        $ticketData['codigo'] = $ticketData['codigo_ticket'] ?? '';
+        $tickets[] = $ticketData;
     }
 
     return [

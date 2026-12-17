@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#006837">
+    <title>Usuarios | HelpDesk ESPE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <aside class="sidebar" aria-label="Navegación principal">
+        <a class="sidebar-brand" href="dashboard.html">
+            <span class="brand-mark"><i class="bi bi-headset" aria-hidden="true"></i></span>
+            <span class="brand-copy"><strong>HelpDesk ESPE</strong><small>Soporte Técnico TI</small></span>
+        </a>
+        <p class="sidebar-section-label">Gestión</p>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" data-roles="Admin,Tecnico"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+            <a href="tickets.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Tickets</span></a>
+            <a href="activos.html"><i class="bi bi-pc-display" aria-hidden="true"></i><span>Activos TI</span></a>
+            <a href="usuarios.html" aria-current="page" data-roles="Admin"><i class="bi bi-people" aria-hidden="true"></i><span>Usuarios</span></a>
+            <a href="escaner.html"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span>Escáner QR</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user-name" data-user-name>Usuario</div>
+            <div class="sidebar-user-role" data-user-role>Rol</div>
+            <button class="sidebar-logout" type="button" data-action="logout">
+                <i class="bi bi-box-arrow-left me-2" aria-hidden="true"></i><span>Cerrar sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-header">
+            <div class="header-context">Administración de accesos y perfiles</div>
+            <div class="header-user">
+                <span class="header-avatar"><i class="bi bi-person" aria-hidden="true"></i></span>
+                <span data-user-name>Usuario</span>
+            </div>
+        </header>
+
+        <div id="app-alerts" class="alert-region mb-3" aria-live="polite"></div>
+
+        <section class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <h1>Gestión de usuarios</h1>
+                <p>Crea cuentas, actualiza perfiles y administra el acceso al sistema.</p>
+            </div>
+            <button class="btn btn-espe" id="new-user-button" type="button" data-bs-toggle="modal" data-bs-target="#user-modal">
+                <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo usuario
+            </button>
+        </section>
+
+        <section class="table-card">
+            <div class="table-card-header flex-wrap">
+                <h2>Usuarios registrados</h2>
+                <input id="user-search" class="form-control user-search" type="search" maxlength="100" placeholder="Buscar nombre o correo" aria-label="Buscar usuarios">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Correo electrónico</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Fecha de creación</th>
+                            <th scope="col" class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <tr><td class="table-empty" colspan="5">Cargando usuarios…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- El mismo formulario sirve para crear una cuenta o actualizar sus datos. -->
+    <div class="modal fade" id="user-modal" tabindex="-1" aria-labelledby="user-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <form id="user-form" novalidate>
+                    <div class="modal-header border-bottom-0 px-4 pt-4">
+                        <div>
+                            <h2 class="modal-title fs-5" id="user-modal-title">Crear usuario</h2>
+                            <p class="text-muted-custom small mb-0">La contraseña se almacena con hash seguro.</p>
+                        </div>
+                        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body px-4">
+                        <div class="mb-3">
+                            <label class="form-label" for="user-name">Nombre completo</label>
+                            <input class="form-control" id="user-name" name="nombre" minlength="2" maxlength="100" required autocomplete="name">
+                            <div class="invalid-feedback">Ingresa un nombre entre 2 y 100 caracteres.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="user-email">Correo electrónico</label>
+                            <input class="form-control" id="user-email" name="email" type="email" maxlength="254" required autocomplete="email">
+                            <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="user-role">Rol del sistema</label>
+                            <select class="form-select" id="user-role" name="rol" required>
+                                <option value="">Selecciona un rol</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Tecnico">Técnico</option>
+                                <option value="Usuario">Usuario</option>
+                            </select>
+                            <div class="invalid-feedback">Selecciona uno de los roles disponibles.</div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="user-password">Contraseña</label>
+                            <input class="form-control" id="user-password" name="password" type="password" minlength="12" maxlength="255" required autocomplete="new-password">
+                            <div class="form-text" id="user-password-hint">Usa al menos 12 caracteres.</div>
+                            <div class="invalid-feedback">La contraseña debe tener al menos 12 caracteres.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 px-4 pb-4">
+                        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-espe" id="save-user-button" type="submit">Crear usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/usuarios.js"></script>
+</body>
+</html>

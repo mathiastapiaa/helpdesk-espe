@@ -6,6 +6,7 @@
         "dashboard.html",
         "activos.html",
         "tickets.html",
+        "usuarios.html",
         "escaner.html",
     ]);
 

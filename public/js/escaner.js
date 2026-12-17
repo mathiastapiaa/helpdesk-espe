@@ -78,14 +78,44 @@
             empty.textContent = "Este equipo no tiene incidencias previas.";
             list.append(empty);
         } else {
-            history.slice(0, 8).forEach((ticket) => {
+            history.forEach((ticket) => {
                 const item = document.createElement("article");
                 item.className = "scanner-history-item";
                 const heading = document.createElement("strong");
                 heading.textContent = `${ticket.codigo_ticket} · ${ticket.estado}`;
                 const detail = document.createElement("span");
                 detail.textContent = `${ticket.titulo} · ${window.formatDate(ticket.fecha_creacion)}`;
-                item.append(heading, detail);
+                const description = document.createElement("p");
+                description.className = "ticket-history-description mb-0";
+                description.textContent = ticket.descripcion || "Sin descripción registrada.";
+
+                const commentList = document.createElement("div");
+                commentList.className = "ticket-history-comments";
+                const comments = Array.isArray(ticket.comentarios) ? ticket.comentarios : [];
+
+                if (comments.length === 0) {
+                    const noComments = document.createElement("p");
+                    noComments.className = "ticket-history-no-comments mb-0";
+                    noComments.textContent = "Sin comentarios registrados.";
+                    commentList.append(noComments);
+                } else {
+                    comments.forEach((comment) => {
+                        const commentItem = document.createElement("div");
+                        commentItem.className = "ticket-history-comment";
+
+                        const commentMeta = document.createElement("span");
+                        commentMeta.className = "ticket-history-comment-meta";
+                        commentMeta.textContent = `${comment.autor || "Usuario"} · ${window.formatDate(comment.fecha)}`;
+
+                        const message = document.createElement("p");
+                        message.className = "ticket-history-comment-message";
+                        message.textContent = comment.mensaje || "";
+                        commentItem.append(commentMeta, message);
+                        commentList.append(commentItem);
+                    });
+                }
+
+                item.append(heading, detail, description, commentList);
                 list.append(item);
             });
         }

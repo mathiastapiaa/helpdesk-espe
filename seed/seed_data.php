@@ -271,25 +271,29 @@ function runSeed(): array
         [
             'nombre' => 'Administración HelpDesk',
             'email' => 'admin@espe.edu.ec',
-            'password' => 'Admin-ESPE-2026!',
+            'password' => '000000000000',
+            //'password' => 'Admin-ESPE-2026!',
             'rol' => 'Admin',
         ],
         [
             'nombre' => 'Técnico de Soporte 1',
             'email' => 'tecnico1@espe.edu.ec',
-            'password' => 'Tecnico1-ESPE-2026!',
+            'password' => '000000000000',
+            //'password' => 'Tecnico1-ESPE-2026!',
             'rol' => 'Tecnico',
         ],
         [
             'nombre' => 'Técnico de Soporte 2',
             'email' => 'tecnico2@espe.edu.ec',
-            'password' => 'Tecnico2-ESPE-2026!',
+            'password' => '000000000000',
+            //'password' => 'Tecnico2-ESPE-2026!',
             'rol' => 'Tecnico',
         ],
         [
             'nombre' => 'Usuario de Prueba',
             'email' => 'usuario@espe.edu.ec',
-            'password' => 'Usuario-ESPE-2026!',
+            'password' => '000000000000',
+            //'password' => 'Usuario-ESPE-2026!',
             'rol' => 'Usuario',
         ],
     ];
