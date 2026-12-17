@@ -109,9 +109,9 @@ final class MongoDatabase
     }
 
     /**
-     * Crea índices únicos de forma idempotente para cerrar condiciones de carrera.
-     * Las validaciones previas de cada endpoint dan mensajes claros; el índice es
-     * la protección final cuando dos solicitudes intentan guardar el mismo valor.
+     * Crea índices de forma idempotente para proteger claves y acelerar consultas.
+     * Las validaciones previas de cada endpoint dan mensajes claros; los índices
+     * únicos son la protección final ante escrituras simultáneas con el mismo valor.
      */
     private function createUniqueIndexes(): void
     {
@@ -138,6 +138,12 @@ final class MongoDatabase
         $this->database->selectCollection('tickets')->createIndex(
             ['codigo_ticket' => 1],
             ['unique' => true, 'name' => 'tickets_codigo_ticket_uq']
+        );
+
+        // El polling de notificaciones consulta el campo de creación por rango.
+        $this->database->selectCollection('tickets')->createIndex(
+            ['fecha_creacion' => 1],
+            ['name' => 'tickets_fecha_creacion']
         );
 
         // Estos índices aceleran consultas frecuentes de historial y listas.

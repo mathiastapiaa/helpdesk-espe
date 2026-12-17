@@ -13,6 +13,7 @@
         scanner: null,
         returnToCreateModal: false,
         assetHistoryRequest: 0,
+        ticketRefreshPending: false,
         sortField: null,
         sortDirection: 1,
     };
@@ -387,9 +388,13 @@
     }
 
     /** Carga tickets paginados una vez; la búsqueda y los filtros se aplican localmente. */
-    async function loadTickets() {
+    async function loadTickets(options = {}) {
         const tbody = document.getElementById("tickets-table-body");
-        window.renderTableMessage(tbody, 9, "Cargando tickets…");
+        const background = options.background === true;
+
+        if (!background) {
+            window.renderTableMessage(tbody, 9, "Cargando tickets…");
+        }
 
         try {
             const firstPage = await window.apiRequest("tickets.php", {
@@ -410,9 +415,35 @@
             state.tickets = allTickets;
             renderTickets();
         } catch (error) {
-            window.renderTableMessage(tbody, 9, error.message);
-            window.showAlert(error.message, "danger");
+            if (!background) {
+                window.renderTableMessage(tbody, 9, error.message);
+                window.showAlert(error.message, "danger");
+            }
         }
+    }
+
+    /** Refresca la tabla sin perder filtros, búsqueda ni ordenamiento actual. */
+    function handleNewTickets(event) {
+        if (!Array.isArray(event.detail) || event.detail.length === 0) {
+            return;
+        }
+
+        if (document.querySelector(".modal.show")) {
+            state.ticketRefreshPending = true;
+            return;
+        }
+
+        loadTickets({ background: true });
+    }
+
+    /** Ejecuta el refresco pendiente cuando el último modal deja de estar visible. */
+    function refreshAfterModalCloses() {
+        if (!state.ticketRefreshPending || document.querySelector(".modal.show")) {
+            return;
+        }
+
+        state.ticketRefreshPending = false;
+        loadTickets({ background: true });
     }
 
     /** Renderiza el historial completo del activo con texto escapado por nodos DOM. */
@@ -861,6 +892,9 @@
         });
     }
 
+    // Las notificaciones solo se generan para roles que pueden acceder a esta vista.
+    window.addEventListener("helpdesk:nuevo-ticket", handleNewTickets);
+
     document.addEventListener("DOMContentLoaded", async () => {
         const session = await window.requireAuth();
         if (!session) {
@@ -872,6 +906,9 @@
         state.qrModal = window.bootstrap.Modal.getOrCreateInstance(document.getElementById("ticket-qr-modal"));
         document.getElementById("ticket-create-form").addEventListener("submit", submitTicket);
         document.getElementById("ticket-comment-form").addEventListener("submit", submitComment);
+        document.querySelectorAll(".modal").forEach((modal) => {
+            modal.addEventListener("hidden.bs.modal", refreshAfterModalCloses);
+        });
         document.getElementById("ticket-create-qr-button").addEventListener("click", () => {
             // Abrir el sublector por API evita que Bootstrap cierre el modal padre.
             state.returnToCreateModal = true;

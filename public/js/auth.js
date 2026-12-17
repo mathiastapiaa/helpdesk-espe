@@ -25,6 +25,11 @@
 
         updateUserLabels(window.currentUser);
         updateRoleNavigation(window.currentUser.rol);
+
+        // Informa a módulos comunes qué sesión acaba de validar el servidor.
+        window.dispatchEvent(new CustomEvent("helpdesk:sesion-validada", {
+            detail: { usuario: window.currentUser },
+        }));
     }
 
     /** Actualiza las etiquetas comunes de usuario y rol presentes en cada página. */
