@@ -108,10 +108,10 @@ El seed imprime estas credenciales en la consola o en su página local de result
 
 | Rol | Correo | Contraseña de prueba |
 | --- | --- | --- |
-| Admin | `admin@espe.edu.ec` | `Admin-ESPE-2026!` |
-| Tecnico | `tecnico1@espe.edu.ec` | `Tecnico1-ESPE-2026!` |
-| Tecnico | `tecnico2@espe.edu.ec` | `Tecnico2-ESPE-2026!` |
-| Usuario | `usuario@espe.edu.ec` | `Usuario-ESPE-2026!` |
+| Admin | `admin@espe.edu.ec` | `000000000000` |
+| Tecnico | `tecnico1@espe.edu.ec` | `000000000000` |
+| Tecnico | `tecnico2@espe.edu.ec` | `000000000000` |
+| Usuario | `usuario@espe.edu.ec` | `000000000000` |
 
 Estas claves son exclusivamente para demostración local. Ejecutar de nuevo el seed las restaura en las cuentas demo. Cámbialas o elimina las cuentas de prueba antes de publicar el sistema o habilitar acceso desde una red compartida.
 
